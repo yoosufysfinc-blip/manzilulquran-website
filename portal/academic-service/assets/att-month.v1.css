@@ -1,0 +1,29 @@
+/* att-month.v1.css — the month set-up as one check (demo class sheet attendance): the steps, the checks of a new
+   student, Left / Still studying / Undo. Phone first. PUBLISHED FILES ARE IMMUTABLE — create att-month.v2.css to change this. */
+.am-steps{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+.am-step{ padding:5px 10px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--line); color:var(--ink-2); background:var(--surface);
+  animation:amIn .32s cubic-bezier(.2,.9,.25,1) both; }
+.am-step:nth-child(2){ animation-delay:.04s } .am-step:nth-child(3){ animation-delay:.08s } .am-step:nth-child(4){ animation-delay:.12s } .am-step:nth-child(5){ animation-delay:.16s }
+.am-step.ok{ color:var(--P, #1f9d6b); border-color:color-mix(in srgb, var(--P, #1f9d6b) 40%, transparent); }
+.am-step.todo{ color:var(--L, #c98a1a); border-color:color-mix(in srgb, var(--L, #c98a1a) 50%, transparent); background:color-mix(in srgb, var(--L, #c98a1a) 8%, transparent); }
+.am-done{ margin:0 0 10px; font-size:12.5px; color:var(--ink-2); }
+.am-row .ms-mid{ min-width:0; }
+.am-acts{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; flex:none; }
+.am-b{ min-height:34px; padding:0 13px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.am-b:active{ transform:scale(.97); }
+.am-b.danger{ color:var(--A, #d64545); border-color:color-mix(in srgb, var(--A, #d64545) 45%, transparent); }
+.am-cks{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.am-ck{ padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+.am-ck.ok{ color:var(--P, #1f9d6b); background:color-mix(in srgb, var(--P, #1f9d6b) 12%, transparent); }
+.am-ck.no{ color:var(--A, #d64545); background:color-mix(in srgb, var(--A, #d64545) 12%, transparent); }
+.am-ck.wn{ color:var(--L, #c98a1a); background:color-mix(in srgb, var(--L, #c98a1a) 14%, transparent); }
+.am-ck.wt{ color:var(--ink-2); background:var(--surface); }
+.am-hint{ display:block; margin-top:4px; font-size:11.5px; color:var(--ink-2); }
+.am-go{ margin-top:8px; }
+.ms-sec.quiet{ border-color:color-mix(in srgb, var(--A, #d64545) 35%, transparent); }
+.ms-sec.new{ border-color:color-mix(in srgb, var(--P, #1f9d6b) 35%, transparent); }
+@media (max-width:520px){ .am-row{ flex-wrap:wrap; } .am-acts{ width:100%; justify-content:flex-start; } }
+@media (pointer:coarse){ .am-b{ min-height:40px; } }
+@keyframes amIn{ from{ opacity:0; transform:translate3d(0,4px,0) } to{ opacity:1; transform:none } }
+@media (prefers-reduced-motion:reduce){ .am-step{ animation:none } }
+html.mq-lite .am-step{ animation:none }
