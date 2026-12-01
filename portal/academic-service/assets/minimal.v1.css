@@ -1,0 +1,10 @@
+/* minimal.v1.css — the minimal Academic Service: one menu, no workspace switch; notes and details.
+   PUBLISHED FILES ARE IMMUTABLE — create minimal.v2.css to change this. */
+body.mq-min .wsbar .ws-btn{display:none}
+body.mq-min .wsbar{justify-content:flex-end}
+body.mq-min .navpill{flex-wrap:wrap}
+.mq-min-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.mq-min-det{margin-bottom:12px}
+.mq-min-dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.rev-det{font-size:12.5px;margin:4px 0 2px;opacity:.85}
+@media (max-width:640px){ body.mq-min .navpill{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch} }
