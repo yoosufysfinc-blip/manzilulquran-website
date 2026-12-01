@@ -1,0 +1,9 @@
+/* tdetails.v1.css — the teacher's details in the demo class sheet (teachers-admin.v13 + newteacher.v2).
+   PUBLISHED FILES ARE IMMUTABLE — create tdetails.v2.css to change this. */
+.ta-det{cursor:pointer;border:0;font:inherit;margin-left:6px;transition:transform .12s}
+.ta-det:active{transform:scale(.96)}
+.ta-det-l{display:block;margin-top:3px;font-size:12px;color:var(--cream-faint)}
+#ntEd .nc-f.pend .nc-in{border-color:rgba(255,184,107,.5)}
+#ntEd .nc-f:not(.pend) .nc-pt{display:none}
+/* the detail windows: a gap between the fields (teacher details, and the student details of newclass.v5) */
+#ntEdB,#ncFillB{display:flex;flex-direction:column;gap:14px}
