@@ -1,5 +1,5 @@
 /* =================================================================
-   ManzilulQuran — STUDY MATERIAL CATALOG  v2
+   ManzilulQuran — STUDY MATERIAL CATALOG  v3
    -----------------------------------------------------------------
    The list of lesson books a student may be assigned, plus the two
    helpers that turn a stored assignment into cards.
@@ -30,6 +30,33 @@
    ================================================================= */
 
 const SM_CATALOG = {
+  "noorani-qaida": {
+    title: "An-Nuraniyyah (Noorani Qaida)",
+    blurb: "Learning to read the Qur’an — from the shape of a single letter to the rules of recitation, in nineteen lessons.",
+    path : "/portal/study-material/quran/noorani-qaida.html",
+    lessons: [
+      "The Twenty-Nine Letters",
+      "Where Each Letter Is Born",
+      "The Qualities of the Letters",
+      "Letters Joined",
+      "The Disjointed Letters",
+      "The Three Vowels",
+      "Tanwīn",
+      "Practice: Vowels and Tanwīn",
+      "The Standing Vowels",
+      "Madd and Līn",
+      "Sukūn",
+      "Practice: Sukūn",
+      "Shaddah",
+      "Practice: Shaddah",
+      "Nūn Sākin and Tanwīn",
+      "Mīm Sākin",
+      "The Marks of Stopping",
+      "Written One Way, Read Another",
+      "How It Should Sound"
+    ]
+  },
+
   "alif-ba-learning": {
     title: "Alif-Ba for Little Ones",
     blurb: "A playful first meeting with all 28 Arabic letters and their harakat \u2014 tap to listen. For our youngest learners.",

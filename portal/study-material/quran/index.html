@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Qurʾān · ManzilulQuran</title>
+<link rel="icon" href="/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Amiri:wght@400;700&family=Baloo+Chettan+2:wght@400;500;600;700&family=Anek+Malayalam:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBF6EA;--card:#FFFDF7;--ink:#12362A;--ink2:#2C5647;--soft:#6E8A7C;--em:#0B4D3B;--em2:#1B7A5A;--em3:#2FA98C;--gold:#C9A96E;--gold2:#B4934E;--goldSoft:#EFE0BC;--line:#E7DCC2;--shadow:rgba(11,77,59,.10);--disp:'Fredoka',sans-serif;--body:'Nunito',sans-serif;--ar:'Amiri',serif;--ml-disp:'Baloo Chettan 2','Noto Sans Malayalam',sans-serif;--ml-body:'Anek Malayalam','Noto Sans Malayalam',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--body);color:var(--ink);background:var(--paper);line-height:1.6;min-height:100vh;background-image:radial-gradient(1200px 500px at 100% -5%,rgba(201,169,110,.14),transparent 60%),radial-gradient(900px 500px at -10% 100%,rgba(47,169,140,.10),transparent 55%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cpath d='M45 8 L54 27 L74 18 L65 38 L83 45 L65 52 L74 72 L54 63 L45 82 L36 63 L16 72 L25 52 L7 45 L25 38 L16 18 L36 27 Z' fill='none' stroke='%230B4D3B' stroke-width='1'/%3E%3C/svg%3E");background-size:90px 90px}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:26px 22px 70px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.back{color:var(--em2);text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border-radius:10px;transition:.2s}
+.back:hover{background:rgba(11,77,59,.06)}
+.langtoggle{display:flex;background:var(--em);border:1.5px solid var(--gold);border-radius:99px;padding:4px}
+.langtoggle button{border:0;background:transparent;color:#dfeee7;font-family:var(--body);font-weight:700;font-size:13px;padding:7px 15px;border-radius:99px;cursor:pointer;transition:.22s}
+.langtoggle button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0B3227}
+.langtoggle #mlBtn{font-family:'Baloo Chettan 2','Noto Sans Malayalam',sans-serif;font-size:15px}
+.hero{text-align:center;padding:22px 10px 24px}
+.crest{width:76px;height:76px;border-radius:50%;border:3px solid var(--gold);margin:0 auto 16px;overflow:hidden;background:#fff;display:grid;place-items:center;color:var(--gold);font-size:30px;position:relative;box-shadow:0 10px 30px var(--shadow)}
+.crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.eyebrow{font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
+.hero h1{font-family:var(--disp);font-weight:700;font-size:clamp(26px,5vw,38px);color:var(--em);margin:8px 0 10px;line-height:1.12}
+.hero p{color:var(--ink2);max-width:52ch;margin:0 auto;font-size:16px}
+.startcard{background:linear-gradient(135deg,#0B4D3B,#155f47);color:#f3ead2;border-radius:22px;padding:26px;margin:26px 0;text-align:center;border:2px solid var(--gold);box-shadow:0 14px 32px var(--shadow)}
+.startcard h2{font-family:var(--disp);font-weight:700;font-size:22px;color:#fff;margin-bottom:6px}
+.startcard p{color:var(--goldSoft);font-size:14.5px;max-width:46ch;margin:0 auto 18px}
+.startbtn{display:inline-block;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0B3227;font-family:var(--disp);font-weight:700;font-size:16px;text-decoration:none;padding:13px 28px;border-radius:99px;transition:.2s;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.startbtn:hover{transform:translateY(-2px)}
+.section-label{font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);margin:8px 4px 14px;display:flex;align-items:center;gap:10px}
+.section-label::before{content:"";width:24px;height:2px;background:var(--gold)}
+.lessons{display:grid;gap:10px}
+.lrow{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);transition:.2s}
+.lrow:hover{border-color:var(--gold);box-shadow:0 8px 20px var(--shadow);transform:translateX(3px)}
+.lrow .ln{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--goldSoft);color:var(--em);display:grid;place-items:center;font-family:var(--disp);font-weight:700}
+.lrow b{font-family:var(--disp);font-weight:600;font-size:15.5px;color:var(--em);display:block}
+.lrow .arrow{margin-left:auto;color:var(--gold2);font-weight:700}
+.footer{text-align:center;color:var(--soft);font-size:12.5px;margin-top:36px}
+.footer b{color:var(--gold2)}
+body.lang-ml{font-family:var(--ml-body);line-height:1.8}
+body.lang-ml .hero h1,body.lang-ml .startcard h2,body.lang-ml .startbtn,body.lang-ml .lrow b,body.lang-ml .eyebrow{font-family:var(--ml-disp)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../" data-i18n="back">← Study Material</a>
+    <div class="langtoggle"><button id="enBtn" class="on">EN</button><button id="mlBtn">മല</button></div>
+  </div>
+
+  <div class="hero">
+    <div class="crest"><img src="/logo.png" alt=""></div>
+    <div class="eyebrow" data-i18n="eye">ManzilulQuran E-learning Academy</div>
+    <h1 data-i18n="title">Qurʾān <span class="ar">اَلْقُرْآن</span></h1>
+    <p data-i18n="sub">Learning to read the Book itself — beginning with the letters, and growing with the student. More is being added to this section, in shaa Allah.</p>
+  </div>
+
+  <div class="startcard">
+    <h2 data-i18n="sct">Start here</h2>
+    <p data-i18n="scd">An-Nūrāniyyah takes a child from the shape of a single letter to the rules that govern recitation — in nineteen lessons, in English and Malayalam.</p>
+    <a class="startbtn" href="noorani-qaida.html" data-i18n="scb">Open the book →</a>
+  </div>
+
+  <div class="section-label" data-i18n="lb1">📖 An-Nūrāniyyah — nineteen lessons</div>
+  <div class="lessons">
+    <a class="lrow" href="noorani-qaida.html#l1"><span class="ln">1</span><b data-i18n="a1">The Twenty-Nine Letters</b><span class="ar">اَلْحُرُوفُ الْمُفْرَدَة</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l2"><span class="ln">2</span><b data-i18n="a2">Where Each Letter Is Born</b><span class="ar">مَخَارِجُ الْحُرُوف</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l3"><span class="ln">3</span><b data-i18n="a3">The Qualities of the Letters</b><span class="ar">صِفَاتُ الْحُرُوف</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l4"><span class="ln">4</span><b data-i18n="a4">Letters Joined</b><span class="ar">اَلْحُرُوفُ الْمُرَكَّبَة</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l5"><span class="ln">5</span><b data-i18n="a5">The Disjointed Letters</b><span class="ar">اَلْحُرُوفُ الْمُقَطَّعَة</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l6"><span class="ln">6</span><b data-i18n="a6">The Three Vowels</b><span class="ar">اَلْحَرَكَات</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l7"><span class="ln">7</span><b data-i18n="a7">Tanwīn</b><span class="ar">اَلتَّنْوِين</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l8"><span class="ln">8</span><b data-i18n="a8">Practice: Vowels and Tanwīn</b><span class="ar">مَشْقُ الْحَرَكَاتِ وَالتَّنْوِين</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l9"><span class="ln">9</span><b data-i18n="a9">The Standing Vowels</b><span class="ar">اَلْحَرَكَاتُ الْقَائِمَة</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l10"><span class="ln">10</span><b data-i18n="a10">Madd and Līn</b><span class="ar">اَلْمَدُّ وَاللِّين</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l11"><span class="ln">11</span><b data-i18n="a11">Sukūn</b><span class="ar">اَلسُّكُون</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l12"><span class="ln">12</span><b data-i18n="a12">Practice: Sukūn</b><span class="ar">مَشْقُ السُّكُون</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l13"><span class="ln">13</span><b data-i18n="a13">Shaddah</b><span class="ar">اَلتَّشْدِيد</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l14"><span class="ln">14</span><b data-i18n="a14">Practice: Shaddah</b><span class="ar">مَشْقُ التَّشْدِيد</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l15"><span class="ln">15</span><b data-i18n="a15">Nūn Sākin and Tanwīn</b><span class="ar">اَلنُّونُ السَّاكِنَةُ وَالتَّنْوِين</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l16"><span class="ln">16</span><b data-i18n="a16">Mīm Sākin</b><span class="ar">اَلْمِيمُ السَّاكِنَة</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l17"><span class="ln">17</span><b data-i18n="a17">The Marks of Stopping</b><span class="ar">عَلَامَاتُ الْوَقْف</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l18"><span class="ln">18</span><b data-i18n="a18">Written One Way, Read Another</b><span class="ar">رَسْمُ الْقُرْآن</span><span class="arrow">›</span></a>
+    <a class="lrow" href="noorani-qaida.html#l19"><span class="ln">19</span><b data-i18n="a19">How It Should Sound</b><span class="ar">خَاتِمَة</span><span class="arrow">›</span></a>
+  </div>
+
+  <div class="footer">Manzilul<b>Quran</b> E-learning Academy · <span data-i18n="foot">Qurʾān</span></div>
+</div>
+
+<script>
+"use strict";
+const LANG={current:"en"};
+const ML={
+  back:"← പഠന സാമഗ്രി", eye:"മൻസിലുൽ ഖുർആൻ ഇ-ലേണിംഗ് അക്കാദമി",
+  title:"ഖുർആൻ <span class=\"ar\">اَلْقُرْآن</span>",
+  sub:"ഗ്രന്ഥം തന്നെ ഓതാൻ പഠിക്കുക — അക്ഷരങ്ങളിൽ തുടങ്ങി, വിദ്യാർത്ഥിക്കൊപ്പം വളരുന്നു. ഈ ഭാഗത്തേക്ക് കൂടുതൽ ചേർത്തുകൊണ്ടിരിക്കുന്നു, ഇൻ ശാ അല്ലാഹ്.",
+  sct:"ഇവിടെ തുടങ്ങുക",
+  scd:"അന്നൂറാനിയ്യ ഒരു കുട്ടിയെ ഒറ്റ അക്ഷരത്തിന്റെ രൂപത്തിൽ നിന്ന് ഓത്തിന്റെ നിയമങ്ങളിലേക്ക് എത്തിക്കുന്നു — പത്തൊമ്പത് പാഠങ്ങളിൽ, ഇംഗ്ലീഷിലും മലയാളത്തിലും.",
+  scb:"പുസ്തകം തുറക്കുക →",
+  lb1:"📖 അന്നൂറാനിയ്യ — പത്തൊമ്പത് പാഠങ്ങൾ", foot:"ഖുർആൻ",
+  a1:"ഇരുപത്തിയൊമ്പത് അക്ഷരങ്ങൾ",
+  a2:"ഓരോ അക്ഷരവും പിറക്കുന്നിടം",
+  a3:"അക്ഷരങ്ങളുടെ സ്വഭാവങ്ങൾ",
+  a4:"ചേർന്ന അക്ഷരങ്ങൾ",
+  a5:"ഹുറൂഫുൽ മുഖത്ത്വആത്ത്",
+  a6:"മൂന്ന് ഹറകാത്ത്",
+  a7:"തൻവീൻ",
+  a8:"പരിശീലനം: ഹറകാത്തും തൻവീനും",
+  a9:"നിൽക്കുന്ന ഹറകാത്ത്",
+  a10:"മദ്ദും ലീനും",
+  a11:"സുകൂൻ",
+  a12:"പരിശീലനം: സുകൂൻ",
+  a13:"ശദ്ദ",
+  a14:"പരിശീലനം: ശദ്ദ",
+  a15:"നൂൻ സാകിനും തൻവീനും",
+  a16:"മീം സാകിൻ",
+  a17:"വഖ്ഫിന്റെ അടയാളങ്ങൾ",
+  a18:"എഴുതുന്നത് ഒരുപോലെ, ഓതുന്നത് മറ്റൊരുപോലെ",
+  a19:"എങ്ങനെ കേൾക്കണം"
+};
+document.querySelectorAll("[data-i18n]").forEach(el=>el._en=el.innerHTML);
+function applyLang(l){
+  LANG.current=l;
+  document.body.classList.toggle("lang-ml",l==="ml");
+  document.documentElement.lang=l==="ml"?"ml":"en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k=el.getAttribute("data-i18n");
+    el.innerHTML = (l==="ml" && ML[k]!==undefined) ? ML[k] : el._en;
+  });
+  document.getElementById("enBtn").classList.toggle("on",l==="en");
+  document.getElementById("mlBtn").classList.toggle("on",l==="ml");
+  try{localStorage.setItem("sm_lang",l);}catch(e){}
+}
+document.getElementById("enBtn").addEventListener("click",()=>applyLang("en"));
+document.getElementById("mlBtn").addEventListener("click",()=>applyLang("ml"));
+try{ if(localStorage.getItem("sm_lang")==="ml") applyLang("ml"); }catch(e){}
+</script>
+</body>
+</html>

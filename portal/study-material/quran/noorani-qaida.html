@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>An-Nūrāniyyah · النُّورَانِيَّة — ManzilulQuran</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Poppins:wght@400;500;600;700&family=Amiri:wght@400;700&family=Anek+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FCFAF4; --edge:#E4DCC8;
+  --ink:#22302B; --soft:#5F7268;
+  --em:#0B4D3B; --em-l:#D9E8E1;
+  --gold:#B08A32; --gold-l:#F4EAD2;
+  --rule:#CFC4A8;
+  --ar:'Amiri',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+@page{size:A4 portrait;margin:0}
+html,body{font-family:'Poppins',sans-serif;color:var(--ink);font-size:14px;line-height:1.6;background:#8E9A93}
+body{padding:14px 0 40px}
+body.lang-ml{font-family:'Anek Malayalam','Poppins',sans-serif;line-height:1.95}
+body.lang-ml .ml-tight{line-height:1.7}
+
+/* ---------- the small frozen language switch ---------- */
+.langdock{position:fixed;z-index:90;right:14px;bottom:14px;
+  display:flex;align-items:center;gap:0;
+  background:rgba(252,250,244,.97);backdrop-filter:blur(10px);
+  border:1.5px solid var(--em);border-radius:999px;padding:3px;
+  box-shadow:0 4px 14px rgba(11,77,59,.22)}
+.langdock button{font-family:'Poppins',sans-serif;font-weight:700;font-size:11px;
+  letter-spacing:.3px;border:0;background:transparent;color:var(--em);
+  padding:5px 11px;border-radius:999px;cursor:pointer;line-height:1.2}
+.langdock button.on{background:var(--em);color:#fff}
+/* The switch is fixed, so it floats above the text. At rest it steps back
+   so it never hides a word or a practice button; a touch brings it out. */
+.langdock{opacity:.6;transition:opacity .18s}
+.langdock:hover,.langdock:focus-within,.langdock:active{opacity:1}
+.langdock button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:520px){.langdock{right:10px;bottom:10px}
+  .langdock button{font-size:10.5px;padding:5px 9px}}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:rgba(252,250,244,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);max-width:210mm;margin:0 auto 14px}
+.bar .t{font-family:'Lora',serif;font-weight:700;color:var(--em);font-size:15px}
+.bar .arb{font-family:var(--ar);color:var(--gold);font-size:17px}
+.bar .sp{flex:1}
+.bar .meta{font-size:11.5px;color:var(--soft);text-align:right;line-height:1.35}
+.bar a.back{min-height:38px;display:inline-flex;align-items:center;
+  border:1.5px solid var(--em);color:var(--em);text-decoration:none;
+  font-weight:600;font-size:12.5px;border-radius:8px;padding:7px 12px}
+.bar a.back:hover{background:var(--em);color:#fff}
+
+/* ---------- the sheet ---------- */
+.page{position:relative;width:210mm;min-height:297mm;margin:0 auto 16px;padding:16mm 15mm 18mm;
+  background:var(--paper);border:1px solid var(--edge);
+  box-shadow:0 2px 14px rgba(0,0,0,.14);page-break-after:always;overflow:hidden}
+.page.p1{--acc:#0B4D3B;--accbg:#E4F0EA}
+.page.p2{--acc:#1F5C82;--accbg:#E4EFF6}
+.page.p3{--acc:#8A5A12;--accbg:#F8EEDC}
+.page.p4{--acc:#6B3F7A;--accbg:#F0E7F4}
+.pgnum{position:absolute;left:0;right:0;bottom:7mm;text-align:center;
+  font-size:10.5px;color:var(--soft);letter-spacing:.4px}
+
+/* ---------- lesson head ---------- */
+.lhead{border-bottom:2.5px solid var(--acc);padding-bottom:7px;margin-bottom:12px}
+.lnum{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:11px;
+  letter-spacing:1px;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.ltitle{font-family:'Lora',serif;font-size:21px;font-weight:700;color:var(--acc);line-height:1.3}
+body.lang-ml .ltitle{font-family:'Anek Malayalam',serif;font-size:20px}
+.ltitle .arb{font-family:var(--ar);color:var(--gold);font-size:20px;margin-right:7px}
+.lsub{font-size:12.5px;color:var(--soft);margin-top:4px}
+
+/* ---------- text blocks ---------- */
+h3.bh{font-family:'Lora',serif;font-size:15px;color:var(--acc);margin:13px 0 6px}
+body.lang-ml h3.bh{font-family:'Anek Malayalam',serif}
+p.bt{font-size:13px;margin:6px 0;color:var(--ink)}
+.note{background:var(--accbg);border-left:3.5px solid var(--acc);
+  border-radius:0 8px 8px 0;padding:9px 12px;margin:10px 0;font-size:12.5px}
+.rulebox{background:var(--gold-l);border:1.5px solid var(--gold);border-radius:10px;
+  padding:10px 13px;margin:11px 0;font-size:12.5px}
+.rulebox .rt{font-weight:700;color:#7A5C14;font-size:11px;letter-spacing:.8px;display:block;margin-bottom:3px}
+.rem{text-align:center;font-family:'Lora',serif;font-style:italic;color:var(--em);
+  background:var(--em-l);border-radius:10px;padding:10px 14px;margin:13px 0 0;font-size:13px}
+body.lang-ml .rem{font-family:'Anek Malayalam',serif;font-style:normal}
+
+/* ---------- the letter grid: the heart of a qāʿidah ---------- */
+.grid{display:grid;gap:5px;margin:10px 0;direction:rtl}
+.cell{background:#fff;border:1.5px solid var(--edge);border-radius:9px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:7px 3px;min-height:52px}
+.cell .g{font-family:var(--ar);font-size:27px;line-height:1.45;color:var(--ink)}
+.cell .nm{font-size:9px;color:var(--soft);margin-top:2px;direction:ltr;font-weight:500}
+.cell.hl{background:var(--accbg);border-color:var(--acc)}
+.cell.wide{grid-column:span 2}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c4{grid-template-columns:repeat(4,1fr)}
+.grid.c5{grid-template-columns:repeat(5,1fr)}
+.grid.c6{grid-template-columns:repeat(6,1fr)}
+.grid.c7{grid-template-columns:repeat(7,1fr)}
+.grid.big .g{font-size:34px}
+.grid.sm .g{font-size:22px}
+
+/* a line of words, read right to left */
+.line{direction:rtl;background:#fff;border:1.5px solid var(--edge);border-radius:10px;
+  padding:9px 12px;margin:7px 0;font-family:var(--ar);font-size:25px;line-height:2.1;
+  display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}
+.line span{white-space:nowrap}
+
+/* letter-form table */
+.forms{width:100%;border-collapse:collapse;margin:10px 0;direction:rtl}
+.forms th{background:var(--accbg);color:var(--acc);font-size:10.5px;font-weight:700;
+  padding:5px 3px;border:1px solid var(--edge);letter-spacing:.3px}
+.forms td{border:1px solid var(--edge);text-align:center;padding:5px 2px;background:#fff;
+  font-family:var(--ar);font-size:23px;line-height:1.5}
+.forms td.nm{font-family:'Poppins',sans-serif;font-size:10px;color:var(--soft);direction:ltr}
+
+/* makhraj diagram */
+.mk{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.mkrow{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--edge);
+  border-radius:10px;padding:8px 11px}
+.mkrow .mkar{font-family:var(--ar);font-size:24px;color:var(--acc);direction:rtl;
+  min-width:92px;text-align:right;line-height:1.5}
+.mkrow .mkx{flex:1;font-size:12px}
+.mkrow .mkx b{color:var(--acc)}
+
+/* practice */
+.pr{background:#fff;border:2px solid var(--acc);border-radius:12px;padding:11px 13px;margin:12px 0}
+.pr .ph{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pr .chip{background:var(--acc);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:1px;
+  padding:3px 9px;border-radius:999px}
+.pr .pt{font-weight:700;font-size:13px;color:var(--acc)}
+.pr .pq{font-size:12.5px;color:var(--soft);margin-bottom:9px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{font-family:var(--ar);font-size:24px;background:#fff;border:1.8px solid var(--edge);
+  border-radius:10px;padding:5px 15px;cursor:pointer;line-height:1.5;color:var(--ink)}
+.opt:hover{border-color:var(--acc)}
+.opt.ok{background:#E3F3E9;border-color:#1E7D4F;color:#17603C}
+.opt.no{background:#FBE9E7;border-color:#C0392B;color:#A33125;animation:shk .35s}
+.opt.done{pointer-events:none;opacity:.55}
+@keyframes shk{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+.prmsg{margin-top:9px;font-weight:700;font-size:12.5px;min-height:1.3em}
+.prmsg.win{color:#17603C}
+.prmsg.lose{color:#A33125}
+
+/* cover */
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3mm}
+.cover .cml{font-family:var(--ar);font-size:16px;color:var(--gold);letter-spacing:1px}
+.cover .car{font-family:var(--ar);font-size:62px;color:var(--em);line-height:1.5;margin:2mm 0}
+.cover .cen{font-family:'Lora',serif;font-size:27px;font-weight:700;color:var(--ink);letter-spacing:1px}
+.cover .csub{font-size:13.5px;color:var(--soft);max-width:125mm;margin-top:3mm}
+.cover .crule{width:52mm;height:2.5px;background:var(--gold);border-radius:2px;margin:5mm 0}
+.cover .cfoot{margin-top:9mm;font-size:12px;color:var(--soft)}
+.cover .cbrand{font-family:'Lora',serif;font-size:15px;color:var(--em);font-weight:700}
+
+/* contents */
+.toc{display:grid;grid-template-columns:1fr;gap:4px;margin-top:9px}
+.toc a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);
+  border:1px solid var(--edge);background:#fff;border-radius:9px;padding:7px 11px;font-size:12.5px}
+.toc a:hover{border-color:var(--em);background:var(--em-l)}
+.toc .tn{min-width:22px;height:22px;border-radius:50%;background:var(--em-l);color:var(--em);
+  font-weight:700;font-size:10.5px;display:grid;place-items:center;flex:none}
+.toc .tt{flex:1}
+.toc .ta{font-family:var(--ar);color:var(--gold);font-size:15px}
+.partlbl{font-family:'Lora',serif;font-weight:700;color:var(--gold);font-size:11.5px;
+  letter-spacing:1.3px;margin:13px 0 4px;text-transform:uppercase}
+body.lang-ml .partlbl{font-family:'Anek Malayalam',serif;text-transform:none;letter-spacing:.4px}
+
+/* ---------- phone ---------- */
+@media (max-width:820px){
+  body{padding:0 0 70px}
+  .bar{max-width:100%;margin-bottom:0;border-radius:0}
+  .bar .meta{display:none}
+  .page{width:100%;min-height:0;padding:20px 14px 30px;margin:0 0 10px;
+    border-left:0;border-right:0;border-bottom:5px solid var(--em-l);
+    box-shadow:none;page-break-after:auto}
+  .pgnum{position:static;margin-top:16px}
+  .ltitle{font-size:19px}
+  .cover .car{font-size:46px}
+  .cover .cen{font-size:22px}
+  .grid.c7{grid-template-columns:repeat(5,1fr)}
+  .grid.c6{grid-template-columns:repeat(4,1fr)}
+  .grid.c5{grid-template-columns:repeat(4,1fr)}
+  .line{font-size:21px;gap:5px 13px;justify-content:flex-start}
+  .mkrow{flex-direction:column;align-items:flex-start;gap:5px}
+  .mkrow .mkar{text-align:right;width:100%}
+}
+@media (max-width:420px){
+  .grid.c7,.grid.c6,.grid.c5{grid-template-columns:repeat(3,1fr)}
+  .grid.c4{grid-template-columns:repeat(3,1fr)}
+  .cell .g{font-size:23px}
+  .grid.big .g{font-size:28px}
+  .line{font-size:19px}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .bar,.langdock,.pr{display:none}
+  .page{box-shadow:none;border:0;margin:0;width:210mm;min-height:297mm}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <a class="back" href="index.html">←</a>
+  <div><div class="t">An-Nūrāniyyah</div></div>
+  <span class="arb">النُّورَانِيَّة</span>
+  <span class="sp"></span>
+  <div class="meta" id="barMeta">20 lessons · Qurʾān</div>
+</div>
+
+<div class="langdock" role="group" aria-label="Language">
+  <button type="button" id="btnEn" class="on">EN</button>
+  <button type="button" id="btnMl">മല</button>
+</div>
+
+<div id="book"></div>
+
+<script>
+"use strict";
+
+/* ===================================================================
+   An-Nūrāniyyah — the academy's reading primer.
+   It follows the teaching order of the traditional Nūrānī Qāʿidah:
+   single letters, then joined letters, then the vowels, then sukūn
+   and shaddah, then the rules that govern recitation. The order is
+   the method; everything else here — the words chosen, the makhārij
+   and ṣifāt lessons, the practice — is our own.
+   No audio: a letter's sound cannot be taught by a speech engine,
+   which does not tell ح from ه from خ. That belongs to the teacher.
+   =================================================================== */
+
+/* The twenty-nine letters, each with the makhraj it is born from. */
+const L=[
+ {a:"ا",n:"أَلِف",   e:"Alif",  m:"അലിഫ്",   k:"jawf"},
+ {a:"ب",n:"بَاء",    e:"Bāʾ",   m:"ബാഅ്",    k:"lips2"},
+ {a:"ت",n:"تَاء",    e:"Tāʾ",   m:"താഅ്",    k:"tongue8"},
+ {a:"ث",n:"ثَاء",    e:"Thāʾ",  m:"ഥാഅ്",    k:"tongue10"},
+ {a:"ج",n:"جِيم",    e:"Jīm",   m:"ജീം",     k:"tongue3"},
+ {a:"ح",n:"حَاء",    e:"Ḥāʾ",   m:"ഹാഅ്",    k:"throat2"},
+ {a:"خ",n:"خَاء",    e:"Khāʾ",  m:"ഖാഅ്",    k:"throat3"},
+ {a:"د",n:"دَال",    e:"Dāl",   m:"ദാൽ",     k:"tongue8"},
+ {a:"ذ",n:"ذَال",    e:"Dhāl",  m:"ദാൽ (ذ)", k:"tongue10"},
+ {a:"ر",n:"رَاء",    e:"Rāʾ",   m:"റാഅ്",    k:"tongue7"},
+ {a:"ز",n:"زَاي",    e:"Zāy",   m:"സായ്",    k:"tongue9"},
+ {a:"س",n:"سِين",    e:"Sīn",   m:"സീൻ",     k:"tongue9"},
+ {a:"ش",n:"شِين",    e:"Shīn",  m:"ശീൻ",     k:"tongue3"},
+ {a:"ص",n:"صَاد",    e:"Ṣād",   m:"സ്വാദ്",  k:"tongue9"},
+ {a:"ض",n:"ضَاد",    e:"Ḍād",   m:"ദ്വാദ്",  k:"tongue4"},
+ {a:"ط",n:"طَاء",    e:"Ṭāʾ",   m:"ത്വാഅ്",  k:"tongue8"},
+ {a:"ظ",n:"ظَاء",    e:"Ẓāʾ",   m:"ദ്വാഅ്",  k:"tongue10"},
+ {a:"ع",n:"عَيْن",   e:"ʿAyn",  m:"ഐൻ",      k:"throat2"},
+ {a:"غ",n:"غَيْن",   e:"Ghayn", m:"ഗൈൻ",     k:"throat3"},
+ {a:"ف",n:"فَاء",    e:"Fāʾ",   m:"ഫാഅ്",    k:"lips1"},
+ {a:"ق",n:"قَاف",    e:"Qāf",   m:"ഖാഫ്",    k:"tongue1"},
+ {a:"ك",n:"كَاف",    e:"Kāf",   m:"കാഫ്",    k:"tongue2"},
+ {a:"ل",n:"لَام",    e:"Lām",   m:"ലാം",     k:"tongue5"},
+ {a:"م",n:"مِيم",    e:"Mīm",   m:"മീം",     k:"lips2"},
+ {a:"ن",n:"نُون",    e:"Nūn",   m:"നൂൻ",     k:"tongue6"},
+ {a:"و",n:"وَاو",    e:"Wāw",   m:"വാവ്",    k:"lips2"},
+ {a:"ه",n:"هَاء",    e:"Hāʾ",   m:"ഹാഅ് (ه)",k:"throat1"},
+ {a:"ء",n:"هَمْزَة", e:"Hamzah",m:"ഹംസ",     k:"throat1"},
+ {a:"ي",n:"يَاء",    e:"Yāʾ",   m:"യാഅ്",    k:"tongue3"}
+];
+
+/* Letters that never join to the one after them. */
+const NOJOIN=new Set(["ا","د","ذ","ر","ز","و","ء"]);
+const ZWJ="‍";
+const form=(c,w)=> w==="iso"?c : w==="ini"?(NOJOIN.has(c)?c:c+ZWJ)
+               : w==="med"?(NOJOIN.has(c)?ZWJ+c:ZWJ+c+ZWJ) : ZWJ+c;
+
+/* The makhārij, in the order the mouth is taught: throat first, then
+   tongue from its root forward, then the lips. */
+const MK=[
+ {id:"jawf",    ar:"ا و ي", en:"The empty space of the mouth and throat — the three letters of madd rest here, shaped by nothing.", ml:"വായയുടെയും തൊണ്ടയുടെയും ഒഴിഞ്ഞ ഭാഗം — മദ്ദിന്റെ മൂന്ന് അക്ഷരങ്ങൾ ഇവിടെയാണ്, ഒന്നും അവയെ തടയുന്നില്ല."},
+ {id:"throat1", ar:"ء ه",   en:"The deepest part of the throat.", ml:"തൊണ്ടയുടെ ഏറ്റവും ഉള്ളിലെ ഭാഗം."},
+ {id:"throat2", ar:"ع ح",   en:"The middle of the throat.", ml:"തൊണ്ടയുടെ നടുഭാഗം."},
+ {id:"throat3", ar:"غ خ",   en:"The throat nearest the mouth.", ml:"വായയോട് ഏറ്റവും അടുത്ത തൊണ്ടഭാഗം."},
+ {id:"tongue1", ar:"ق",     en:"The back of the tongue against the soft palate.", ml:"നാവിന്റെ ഏറ്റവും പിൻഭാഗം മൃദുവായ അണ്ണാക്കിൽ."},
+ {id:"tongue2", ar:"ك",     en:"The same place, a little forward.", ml:"അതേ സ്ഥാനം, അൽപ്പം മുന്നോട്ട്."},
+ {id:"tongue3", ar:"ج ش ي", en:"The middle of the tongue against the roof of the mouth.", ml:"നാവിന്റെ നടുഭാഗം അണ്ണാക്കിൽ."},
+ {id:"tongue4", ar:"ض",     en:"The side of the tongue against the upper molars — the hardest letter in the language.", ml:"നാവിന്റെ വശം മുകളിലെ അണപ്പല്ലുകളിൽ — ഭാഷയിലെ ഏറ്റവും പ്രയാസമുള്ള അക്ഷരം."},
+ {id:"tongue5", ar:"ل",     en:"The side of the tongue near its tip, against the gums.", ml:"നാവിന്റെ അറ്റത്തോട് ചേർന്ന വശം മോണയിൽ."},
+ {id:"tongue6", ar:"ن",     en:"The tip of the tongue against the gums above.", ml:"നാവിന്റെ അറ്റം മുകളിലെ മോണയിൽ."},
+ {id:"tongue7", ar:"ر",     en:"The tip of the tongue, a little further back than nūn.", ml:"നാവിന്റെ അറ്റം, നൂനിനേക്കാൾ അൽപ്പം പിന്നിൽ."},
+ {id:"tongue8", ar:"ت د ط", en:"The tip of the tongue against the base of the upper front teeth.", ml:"നാവിന്റെ അറ്റം മുകളിലെ മുൻപല്ലുകളുടെ ചുവട്ടിൽ."},
+ {id:"tongue9", ar:"ص س ز", en:"The tip of the tongue just behind the front teeth, the sound hissing through.", ml:"നാവിന്റെ അറ്റം മുൻപല്ലുകളുടെ തൊട്ടുപിന്നിൽ, ശബ്ദം ഇടയിലൂടെ ചൂളമടിച്ച്."},
+ {id:"tongue10",ar:"ث ذ ظ", en:"The tip of the tongue touching the edge of the upper front teeth.", ml:"നാവിന്റെ അറ്റം മുകളിലെ മുൻപല്ലുകളുടെ വക്കിൽ തൊട്ട്."},
+ {id:"lips1",   ar:"ف",     en:"The inside of the lower lip against the upper front teeth.", ml:"താഴത്തെ ചുണ്ടിന്റെ ഉൾഭാഗം മുകളിലെ മുൻപല്ലുകളിൽ."},
+ {id:"lips2",   ar:"ب م و", en:"Both lips — closed for bāʾ and mīm, rounded for wāw.", ml:"രണ്ട് ചുണ്ടുകളും — ബാഇനും മീമിനും അടച്ച്, വാവിന് ഉരുട്ടി."},
+ {id:"khaysh",  ar:"ـنّ ـمّ",en:"The nasal passage — the home of ghunnah, the hum that no part of the mouth makes.", ml:"മൂക്കിലെ വഴി — ഗുന്നയുടെ സ്ഥാനം, വായയുടെ ഒരു ഭാഗവും ഉണ്ടാക്കാത്ത മൂളൽ."}
+];
+
+/* ---------------- the lessons ---------------- */
+const P=[
+ {n:1,en:"The Letters",ml:"അക്ഷരങ്ങൾ"},
+ {n:2,en:"The Vowels",ml:"ഹറകാത്ത്"},
+ {n:3,en:"Sukūn and Shaddah",ml:"സുകൂനും ശദ്ദയും"},
+ {n:4,en:"The Rules of Recitation",ml:"ഓത്തിന്റെ നിയമങ്ങൾ"}
+];
+
+const LS=[
+/* ---------------------------------------------------------- PART 1 */
+{p:1,t:"The Twenty-Nine Letters",a:"اَلْحُرُوفُ الْمُفْرَدَة",
+ tml:"ഇരുപത്തിയൊമ്പത് അക്ഷരങ്ങൾ",
+ s:"Every letter on its own, before any of them are joined.",
+ sml:"ഓരോ അക്ഷരവും ഒറ്റയ്ക്ക്, ചേർക്കുന്നതിന് മുമ്പ്.",
+ b:[
+  {t:"p",x:"This is the foundation. A child who learns these twenty-nine shapes by sight — without counting the dots each time — will read the Qurʾān. A child who is hurried past them will struggle for years.",
+      ml:"ഇതാണ് അടിത്തറ. ഈ ഇരുപത്തിയൊമ്പത് രൂപങ്ങൾ കണ്ടമാത്രയിൽ തിരിച്ചറിയുന്ന കുട്ടി — ഓരോ തവണയും കുത്തുകൾ എണ്ണാതെ — ഖുർആൻ ഓതും. ഇവിടെ നിന്ന് തിരക്കിട്ട് കടന്നുപോകുന്ന കുട്ടി വർഷങ്ങളോളം പ്രയാസപ്പെടും."},
+  {t:"gen",f:"letters"},
+  {t:"rule",rt:"HOW TO TEACH IT",rtml:"എങ്ങനെ പഠിപ്പിക്കണം",
+   x:"Point and name — right to left, line by line. Then break the order: point at random letters and ask. Only when the child names any letter instantly, in any order, move on.",
+   ml:"ചൂണ്ടിക്കാണിച്ച് പേര് പറയുക — വലത്തുനിന്ന് ഇടത്തോട്ട്, വരിവരിയായി. പിന്നെ ക്രമം മാറ്റുക: ഏതെങ്കിലും അക്ഷരം ചൂണ്ടി ചോദിക്കുക. ഏത് ക്രമത്തിലും ഉടനെ പേര് പറയുമ്പോൾ മാത്രം അടുത്തതിലേക്ക്."},
+  {t:"note",x:"<b>Watch the look-alikes.</b> ب ت ث differ only in dots. ج ح خ share one shape. د ذ, ر ز, س ش, ص ض, ط ظ, ع غ, ف ق — each pair is one shape and a dot. Teach them as pairs, not as strangers.",
+      ml:"<b>ഒരുപോലിരിക്കുന്നവ ശ്രദ്ധിക്കുക.</b> ب ت ث കുത്തുകളിൽ മാത്രമാണ് വ്യത്യാസം. ج ح خ ഒരേ രൂപം. د ذ, ر ز, س ش, ص ض, ط ظ, ع غ, ف ق — ഓരോ ജോടിയും ഒരേ രൂപവും ഒരു കുത്തും. ജോടികളായി പഠിപ്പിക്കുക."},
+  {t:"pr",q:"Which one is ṭāʾ?",qml:"ഏതാണ് ത്വാഅ്?",o:["ط","ظ","ص","ض"],c:0},
+  {t:"rem",x:"Twenty-nine shapes. The whole Qurʾān is written with nothing else.",
+      ml:"ഇരുപത്തിയൊമ്പത് രൂപങ്ങൾ. ഖുർആൻ മുഴുവൻ ഇതുകൊണ്ട് മാത്രമാണ് എഴുതിയിരിക്കുന്നത്."}
+ ]},
+
+{p:1,t:"Where Each Letter Is Born",a:"مَخَارِجُ الْحُرُوف",
+ tml:"ഓരോ അക്ഷരവും പിറക്കുന്നിടം",
+ s:"Seventeen points in the mouth and throat — the difference between ح and ه.",
+ sml:"വായയിലും തൊണ്ടയിലുമായി പതിനേഴ് സ്ഥാനങ്ങൾ — ح-യും ه-യും തമ്മിലുള്ള വ്യത്യാസം.",
+ b:[
+  {t:"p",x:"Two letters can look alike and still be entirely different, because they are made in different places. <b>Makhraj</b> means the place a letter comes out from. Press your finger under your chin, say ح, then say ه — you will feel where each one lives.",
+      ml:"രണ്ട് അക്ഷരങ്ങൾ ഒരുപോലെ കാണാം, എന്നിട്ടും തീർത്തും വ്യത്യസ്തമാകാം — കാരണം അവ ഉണ്ടാകുന്നത് വെവ്വേറെ സ്ഥാനങ്ങളിലാണ്. <b>മഖ്‌റജ്</b> എന്നാൽ അക്ഷരം പുറപ്പെടുന്ന സ്ഥാനം. താടിക്ക് താഴെ വിരൽ വെച്ച് ح പറയുക, പിന്നെ ه പറയുക — ഓരോന്നും എവിടെയാണെന്ന് അനുഭവപ്പെടും."},
+  {t:"mk"},
+  {t:"rule",rt:"QĀʿIDAH",rtml:"ഖാഇദ",
+   x:"The throat has three points, the tongue ten, the lips two, plus the empty space and the nose — seventeen in all. A letter said from the wrong place is a different letter, and in the Qurʾān that changes the meaning.",
+   ml:"തൊണ്ടയ്ക്ക് മൂന്ന് സ്ഥാനം, നാവിന് പത്ത്, ചുണ്ടുകൾക്ക് രണ്ട്, ഒപ്പം ഒഴിഞ്ഞ ഭാഗവും മൂക്കും — ആകെ പതിനേഴ്. തെറ്റായ സ്ഥാനത്തുനിന്ന് പറയുന്ന അക്ഷരം വേറൊരു അക്ഷരമാണ്, ഖുർആനിൽ അത് അർത്ഥം മാറ്റും."},
+  {t:"note",x:"<b>This lesson needs a teacher.</b> Read the places, but learn the sounds from a qāriʾ who can hear you and correct you. No book and no machine can do that part.",
+      ml:"<b>ഈ പാഠത്തിന് ഒരു ഉസ്താദ് വേണം.</b> സ്ഥാനങ്ങൾ വായിക്കുക, പക്ഷേ ശബ്ദങ്ങൾ പഠിക്കേണ്ടത് നിങ്ങളെ കേട്ട് തിരുത്താൻ കഴിയുന്ന ഒരു ഖാരിഇൽ നിന്നാണ്. ഒരു പുസ്തകത്തിനോ യന്ത്രത്തിനോ അത് ചെയ്യാനാവില്ല."}
+ ]},
+
+{p:1,t:"The Qualities of the Letters",a:"صِفَاتُ الْحُرُوف",
+ tml:"അക്ഷരങ്ങളുടെ സ്വഭാവങ്ങൾ",
+ s:"Not only where a letter is made, but how.",
+ sml:"അക്ഷരം എവിടെ ഉണ്ടാകുന്നു എന്ന് മാത്രമല്ല, എങ്ങനെ എന്നതും.",
+ b:[
+  {t:"p",x:"ت and د are born in the same place. What separates them is a quality: one is whispered, the other voiced. These qualities are the <b>ṣifāt</b>, and they come in opposite pairs.",
+      ml:"ت-യും د-യും ഒരേ സ്ഥാനത്താണ് പിറക്കുന്നത്. അവയെ വേർതിരിക്കുന്നത് ഒരു സ്വഭാവമാണ്: ഒന്ന് മന്ത്രിക്കുന്നത്, മറ്റേത് ശബ്ദമുള്ളത്. ഈ സ്വഭാവങ്ങളാണ് <b>സിഫാത്ത്</b>, അവ എതിർ ജോടികളായി വരുന്നു."},
+  {t:"sif"},
+  {t:"rule",rt:"QALQALAH",rtml:"ഖൽഖല",
+   x:"Five letters bounce when they carry sukūn — <span class='ab'>قُطْبُ جَدٍّ</span>: ق ط ب ج د. Say them with a small echo, not a long one: <span class='ab'>اَحَدْ</span>، <span class='ab'>يَجْعَلْ</span>.",
+   ml:"അഞ്ച് അക്ഷരങ്ങൾ സുകൂൻ വരുമ്പോൾ തെറിക്കും — <span class='ab'>قُطْبُ جَدٍّ</span>: ق ط ب ج د. ചെറിയ ഒരു മുഴക്കത്തോടെ പറയുക, നീട്ടിയല്ല: <span class='ab'>اَحَدْ</span>، <span class='ab'>يَجْعَلْ</span>."},
+  {t:"pr",q:"Which letter has qalqalah?",qml:"ഏത് അക്ഷരത്തിന് ഖൽഖലയുണ്ട്?",o:["ق","س","م","ف"],c:0}
+ ]},
+
+{p:1,t:"Letters Joined",a:"اَلْحُرُوفُ الْمُرَكَّبَة",
+ tml:"ചേർന്ന അക്ഷരങ്ങൾ",
+ s:"A letter changes shape depending on where it stands in a word.",
+ sml:"ഒരു അക്ഷരം വാക്കിൽ എവിടെ നിൽക്കുന്നു എന്നതനുസരിച്ച് രൂപം മാറും.",
+ b:[
+  {t:"p",x:"Arabic is written joined. The same letter wears four shapes: alone, at the beginning, in the middle, at the end. Learn to see the one letter inside all four.",
+      ml:"അറബി ചേർത്തെഴുതുന്ന ഭാഷയാണ്. ഒരേ അക്ഷരം നാല് രൂപം ധരിക്കും: ഒറ്റയ്ക്ക്, തുടക്കത്തിൽ, നടുവിൽ, അവസാനം. നാലിലും ഒരേ അക്ഷരം കാണാൻ പഠിക്കുക."},
+  {t:"forms"},
+  {t:"rule",rt:"THE SEVEN THAT DO NOT JOIN FORWARD",rtml:"മുന്നോട്ട് ചേരാത്ത ഏഴ്",
+   x:"<span class='ab'>ا د ذ ر ز و</span> and hamzah join to the letter before them but never to the letter after. That is why a word can break in the middle: <span class='ab'>اَرْنَب</span>، <span class='ab'>وَرْد</span>.",
+   ml:"<span class='ab'>ا د ذ ر ز و</span>-യും ഹംസയും തങ്ങൾക്ക് മുമ്പുള്ള അക്ഷരത്തോട് ചേരും, പക്ഷേ ശേഷമുള്ളതിനോട് ഒരിക്കലും ചേരില്ല. അതുകൊണ്ടാണ് ഒരു വാക്ക് നടുവിൽ മുറിയുന്നത്: <span class='ab'>اَرْنَب</span>، <span class='ab'>وَرْد</span>."},
+  {t:"grid",c:5,big:1,i:["بَا","تِي","ثُو","جَا","حِي","خُو","سَا","شِي","صُو","ضَا","طِي","ظُو","عَا","غِي","فُو"]},
+  {t:"pr",q:"Which is bāʾ at the beginning of a word?",qml:"വാക്കിന്റെ തുടക്കത്തിലെ ബാഅ് ഏതാണ്?",o:["بـ","ـب","ـبـ","ب"],c:0}
+ ]},
+
+{p:1,t:"The Disjointed Letters",a:"اَلْحُرُوفُ الْمُقَطَّعَة",
+ tml:"ഹുറൂഫുൽ മുഖത്ത്വആത്ത്",
+ s:"The letters that open twenty-nine sūrahs, read one by one.",
+ sml:"ഇരുപത്തിയൊമ്പത് സൂറകൾ തുടങ്ങുന്ന അക്ഷരങ്ങൾ, ഒന്നൊന്നായി ഓതുന്നു.",
+ b:[
+  {t:"p",x:"These are read as separate letter names, not as words: <span class='ab'>الٓمٓ</span> is <i>alif · lām · mīm</i>, never <i>alam</i>. Their meaning is known to Allah alone — and reciting them is a blessing.",
+      ml:"ഇവ വാക്കായിട്ടല്ല, വെവ്വേറെ അക്ഷര നാമങ്ങളായാണ് ഓതുന്നത്: <span class='ab'>الٓمٓ</span> എന്നത് <i>അലിഫ് · ലാം · മീം</i>, ഒരിക്കലും <i>അലം</i> അല്ല. അവയുടെ അർത്ഥം അല്ലാഹുവിന് മാത്രം അറിയാം — ഓതുന്നത് ബറകത്താണ്."},
+  {t:"grid",c:4,big:1,i:[
+    {g:"الٓمٓ",nm:"alif lām mīm"},{g:"الٓمٓصٓ",nm:"alif lām mīm ṣād"},{g:"الٓرٰ",nm:"alif lām rā"},{g:"الٓمٓرٰ",nm:"alif lām mīm rā"},
+    {g:"كٓهٰيٰعٓصٓ",nm:"kāf hā yā ʿayn ṣād"},{g:"طٰهٰ",nm:"ṭā hā"},{g:"طٰسٓمٓ",nm:"ṭā sīn mīm"},{g:"طٰسٓ",nm:"ṭā sīn"},
+    {g:"يٰسٓ",nm:"yā sīn"},{g:"صٓ",nm:"ṣād"},{g:"حٰمٓ",nm:"ḥā mīm"},{g:"عٓسٓقٓ",nm:"ʿayn sīn qāf"},
+    {g:"قٓ",nm:"qāf"},{g:"نٓ",nm:"nūn"}]},
+  {t:"rem",x:"Fourteen openings, built from fourteen letters — half the alphabet.",
+      ml:"പതിനാല് തുടക്കങ്ങൾ, പതിനാല് അക്ഷരങ്ങൾ കൊണ്ട് — അക്ഷരമാലയുടെ പകുതി."}
+ ]},
+
+/* ---------------------------------------------------------- PART 2 */
+{p:2,t:"The Three Vowels",a:"اَلْحَرَكَات",
+ tml:"മൂന്ന് ഹറകാത്ത്",
+ s:"Fatḥah, kasrah and ḍammah — the marks that give a letter its sound.",
+ sml:"ഫത്ഹ്, കസ്റ, ദമ്മ — അക്ഷരത്തിന് ശബ്ദം നൽകുന്ന അടയാളങ്ങൾ.",
+ b:[
+  {t:"p",x:"A bare letter is a shape with no sound. The ḥarakah gives it one. A stroke above opens it (<i>a</i>), a stroke below lowers it (<i>i</i>), a small wāw above rounds it (<i>u</i>).",
+      ml:"അടയാളമില്ലാത്ത അക്ഷരം ശബ്ദമില്ലാത്ത ഒരു രൂപമാണ്. ഹറകത്ത് അതിന് ശബ്ദം നൽകുന്നു. മുകളിലെ വര തുറക്കുന്നു (<i>അ</i>), താഴത്തെ വര താഴ്ത്തുന്നു (<i>ഇ</i>), മുകളിലെ ചെറിയ വാവ് ഉരുട്ടുന്നു (<i>ഉ</i>)."},
+  {t:"grid",c:3,big:1,i:[{g:"بَ",nm:"fatḥah · ba"},{g:"بِ",nm:"kasrah · bi"},{g:"بُ",nm:"ḍammah · bu"}]},
+  {t:"rule",rt:"QĀʿIDAH",rtml:"ഖാഇദ",
+   x:"Give each ḥarakah its full measure and no more. Do not stretch a fatḥah into an alif, nor a ḍammah into a wāw. One beat, clean, then the next letter.",
+   ml:"ഓരോ ഹറകത്തിനും അതിന്റെ പൂർണ്ണ അളവ് കൊടുക്കുക, അതിൽ കൂടുതലല്ല. ഫത്ഹിനെ അലിഫാക്കി നീട്ടരുത്, ദമ്മയെ വാവാക്കിയും. ഒരു മാത്ര, വ്യക്തമായി, പിന്നെ അടുത്ത അക്ഷരം."},
+  {t:"gen",f:"harakat"},
+  {t:"pr",q:"Which one carries kasrah?",qml:"ഏതിനാണ് കസ്റ?",o:["جِ","جَ","جُ","جْ"],c:0}
+ ]},
+
+{p:2,t:"Tanwīn",a:"اَلتَّنْوِين",
+ tml:"തൻവീൻ",
+ s:"A doubled ḥarakah — the sound of a nūn with no nūn written.",
+ sml:"ഇരട്ടിച്ച ഹറകത്ത് — നൂൻ എഴുതാതെ നൂനിന്റെ ശബ്ദം.",
+ b:[
+  {t:"p",x:"Two fatḥahs, two kasrahs or two ḍammahs at the end of a word are read as though a silent nūn followed: <span class='ab'>بً</span> is <i>ban</i>, <span class='ab'>بٍ</span> is <i>bin</i>, <span class='ab'>بٌ</span> is <i>bun</i>.",
+      ml:"വാക്കിന്റെ അവസാനത്തിലെ രണ്ട് ഫത്ഹ്, രണ്ട് കസ്റ, അല്ലെങ്കിൽ രണ്ട് ദമ്മ — ഒരു സുകൂനുള്ള നൂൻ പിന്നാലെ വന്നതുപോലെ ഓതുന്നു: <span class='ab'>بً</span> = <i>ബൻ</i>, <span class='ab'>بٍ</span> = <i>ബിൻ</i>, <span class='ab'>بٌ</span> = <i>ബുൻ</i>."},
+  {t:"grid",c:3,big:1,i:[{g:"بًا",nm:"ban"},{g:"بٍ",nm:"bin"},{g:"بٌ",nm:"bun"}]},
+  {t:"gen",f:"tanwin"},
+  {t:"note",x:"<b>The alif after tanwīn fatḥah is not read.</b> <span class='ab'>كِتَابًا</span> ends in <i>-ban</i>, not <i>-banā</i>. It is written, and passed over.",
+      ml:"<b>തൻവീൻ ഫത്ഹിന് ശേഷമുള്ള അലിഫ് ഓതില്ല.</b> <span class='ab'>كِتَابًا</span> അവസാനിക്കുന്നത് <i>-ബൻ</i> എന്നാണ്, <i>-ബനാ</i> അല്ല. എഴുതും, ഓതില്ല."},
+  {t:"line",x:["اَمَرَ","اَذِنَ","اَخَذَ","اَحَدٌ","اَبَدًا"]},
+  {t:"line",x:["جَمَعَ","جَعَلَ","بَرَرَةٍ","بَخِلَ","اَنَا"]},
+  {t:"line",x:["خَلَقَ","خَشِيَ","حَشَرَ","حَسَدَ","ذِكْرٌ"]}
+ ]},
+
+{p:2,t:"Practice: Vowels and Tanwīn",a:"مَشْقُ الْحَرَكَاتِ وَالتَّنْوِين",
+ tml:"പരിശീലനം: ഹറകാത്തും തൻവീനും",
+ s:"Read across, right to left. Do not move on until each line is easy.",
+ sml:"വലത്തുനിന്ന് ഇടത്തോട്ട് ഓതുക. ഓരോ വരിയും എളുപ്പമാകുന്നതുവരെ മുന്നോട്ട് പോകരുത്.",
+ b:[
+  {t:"line",x:["قَدَرَ","قُتِلَ","قَتَرَةٌ","فَعَلَ","غَبَرَةٌ"]},
+  {t:"line",x:["كَسَبَ","كُتُبٌ","كَبِدٍ","قَسَمٌ","قُرِئَ"]},
+  {t:"line",x:["لَهَبٍ","لُمَزَةٍ","لُبَدًا","كُفُوًا","كَفَرَ"]},
+  {t:"line",x:["وَقَبَ","وَسَقَ","وَجَدَ","نُخِرَةٌ","مَسَدٍ"]},
+  {t:"line",x:["هُدًى","هُمَزَةٍ","وَهَبَ","وَلَدَ","سَفَرَةٍ"]},
+  {t:"rule",rt:"HOW TO TEACH IT",rtml:"എങ്ങനെ പഠിപ്പിക്കണം",
+   x:"Let the child spell before reading: <i>bā-fatḥah-ba</i>, then <i>ba</i>. Never let the lesson move forward while the spelling is still being guessed — the time saved now is paid back many times over later.",
+   ml:"ഓതുന്നതിന് മുമ്പ് കുട്ടി അക്ഷരം പറയട്ടെ: <i>ബാഅ്-ഫത്ഹ്-ബ</i>, പിന്നെ <i>ബ</i>. അക്ഷരം ഊഹിച്ചുകൊണ്ടിരിക്കുമ്പോൾ പാഠം മുന്നോട്ട് പോകരുത് — ഇപ്പോൾ ലാഭിക്കുന്ന സമയം പിന്നീട് പലമടങ്ങായി തിരിച്ചുകൊടുക്കേണ്ടിവരും."}
+ ]},
+
+{p:2,t:"The Standing Vowels",a:"اَلْحَرَكَاتُ الْقَائِمَة",
+ tml:"നിൽക്കുന്ന ഹറകാത്ത്",
+ s:"A standing fatḥah, a standing kasrah, an inverted ḍammah — each worth one alif of length.",
+ sml:"നിൽക്കുന്ന ഫത്ഹ്, നിൽക്കുന്ന കസ്റ, തലകീഴായ ദമ്മ — ഓരോന്നും ഒരു അലിഫിന്റെ നീളം.",
+ b:[
+  {t:"p",x:"When the stroke stands upright, or the ḍammah is turned over, the sound is pulled to the length of one alif. The standing fatḥah stands in for an alif, the standing kasrah for a yāʾ, the inverted ḍammah for a wāw.",
+      ml:"വര കുത്തനെ നിൽക്കുമ്പോൾ, അല്ലെങ്കിൽ ദമ്മ തലകീഴായിരിക്കുമ്പോൾ, ശബ്ദം ഒരു അലിഫിന്റെ നീളത്തിലേക്ക് നീളും. നിൽക്കുന്ന ഫത്ഹ് അലിഫിന്റെ സ്ഥാനത്ത്, നിൽക്കുന്ന കസ്റ യാഇന്റെ സ്ഥാനത്ത്, തലകീഴായ ദമ്മ വാവിന്റെ സ്ഥാനത്ത്."},
+  {t:"grid",c:3,big:1,i:[{g:"بٰ",nm:"standing fatḥah"},{g:"ب",nm:"standing kasrah"},{g:"ب",nm:"inverted ḍammah"}]},
+  {t:"grid",c:5,big:1,i:["اٰ","لٰ","مٰ","هٰ","يٰ","نٰ","رٰ","طٰ","عٰ","صٰ"]},
+  {t:"note",x:"<b>Compare with Lesson 6.</b> Put <span class='ab'>بَ</span> beside <span class='ab'>بٰ</span> and say them one after the other. The first is one beat, the second is two. A child who hears that difference has understood madd before it is named.",
+      ml:"<b>പാഠം 6-മായി താരതമ്യം ചെയ്യുക.</b> <span class='ab'>بَ</span>-യും <span class='ab'>بٰ</span>-യും അടുത്തടുത്ത് വെച്ച് ഒന്നിനുപിറകെ ഒന്നായി പറയുക. ആദ്യത്തേത് ഒരു മാത്ര, രണ്ടാമത്തേത് രണ്ട്. ആ വ്യത്യാസം കേൾക്കുന്ന കുട്ടി മദ്ദ് എന്ന പേര് കേൾക്കുന്നതിന് മുമ്പേ അത് മനസ്സിലാക്കിയിരിക്കുന്നു."}
+ ]},
+
+{p:2,t:"Madd and Līn",a:"اَلْمَدُّ وَاللِّين",
+ tml:"മദ്ദും ലീനും",
+ s:"The three letters that stretch, and the two that soften.",
+ sml:"നീളുന്ന മൂന്ന് അക്ഷരങ്ങളും മയപ്പെടുന്ന രണ്ടും.",
+ b:[
+  {t:"p",x:"<b>Madd</b> happens when a sākin alif follows a fatḥah, a sākin wāw follows a ḍammah, or a sākin yāʾ follows a kasrah. The sound is pulled for the length of one alif — and no further unless a rule says so.",
+      ml:"<b>മദ്ദ്</b> ഉണ്ടാകുന്നത്: ഫത്ഹിന് ശേഷം സുകൂനുള്ള അലിഫ്, ദമ്മയ്ക്ക് ശേഷം സുകൂനുള്ള വാവ്, കസ്റയ്ക്ക് ശേഷം സുകൂനുള്ള യാഅ്. ശബ്ദം ഒരു അലിഫിന്റെ നീളത്തിൽ നീളും — ഒരു നിയമം പറയാതെ അതിൽ കൂടുതലല്ല."},
+  {t:"grid",c:3,big:1,i:[{g:"بَا",nm:"fatḥah + alif"},{g:"بُو",nm:"ḍammah + wāw"},{g:"بِي",nm:"kasrah + yāʾ"}]},
+  {t:"rule",rt:"LĪN",rtml:"ലീൻ",
+   x:"When a sākin <span class='ab'>و</span> or <span class='ab'>ي</span> follows a <i>fatḥah</i> instead, the sound does not stretch — it softens: <span class='ab'>خَوْف</span>، <span class='ab'>بَيْت</span>. These are the two letters of līn.",
+   ml:"സുകൂനുള്ള <span class='ab'>و</span> അല്ലെങ്കിൽ <span class='ab'>ي</span> <i>ഫത്ഹിന്</i> ശേഷം വന്നാൽ ശബ്ദം നീളില്ല — മയപ്പെടും: <span class='ab'>خَوْف</span>، <span class='ab'>بَيْت</span>. ഇവയാണ് ലീനിന്റെ രണ്ട് അക്ഷരങ്ങൾ."},
+  {t:"line",x:["بَا","تُوْ","رِقٖى","بُوْ","ثَا"]},
+  {t:"line",x:["حَا","حُوْ","رِحٖى","ثُوْ","تٖى"]},
+  {t:"line",x:["خَا","خُوْ","رِدٖى","رَا","دُوْ"]},
+  {t:"pr",q:"Which word has līn, not madd?",qml:"ഏത് വാക്കിലാണ് മദ്ദല്ല, ലീൻ?",o:["خَوْف","نُوْح","قِيْل","قَالَ"],c:0}
+ ]},
+
+/* ---------------------------------------------------------- PART 3 */
+{p:3,t:"Sukūn",a:"اَلسُّكُون",
+ tml:"സുകൂൻ",
+ s:"The letter with no vowel — joined to the one before it.",
+ sml:"ഹറകത്തില്ലാത്ത അക്ഷരം — മുമ്പുള്ളതിനോട് ചേരുന്നു.",
+ b:[
+  {t:"p",x:"A small circle above a letter means it carries no vowel of its own. It cannot be read alone — it leans back on the letter before it and the two are read as one beat: <span class='ab'>اَبْ</span> is <i>ab</i>, not <i>a-ba</i>.",
+      ml:"അക്ഷരത്തിന് മുകളിലെ ചെറിയ വൃത്തം അർത്ഥമാക്കുന്നത് അതിന് സ്വന്തമായി ഹറകത്തില്ല എന്നാണ്. അത് ഒറ്റയ്ക്ക് ഓതാനാവില്ല — മുമ്പുള്ള അക്ഷരത്തിലേക്ക് ചാരി രണ്ടും ഒരു മാത്രയായി ഓതും: <span class='ab'>اَبْ</span> = <i>അബ്</i>, <i>അ-ബ</i> അല്ല."},
+  {t:"rule",rt:"THREE QUESTIONS",rtml:"മൂന്ന് ചോദ്യം",
+   x:"Ask the child, and let them answer: <b>What is jazm?</b> Sukūn. <b>What is the letter with sukūn called?</b> Sākin. <b>How many letters are read together?</b> Two — the one before it and itself, once.",
+   ml:"കുട്ടിയോട് ചോദിക്കുക, അവർ ഉത്തരം പറയട്ടെ: <b>ജസ്മ് എന്നാൽ എന്ത്?</b> സുകൂൻ. <b>സുകൂനുള്ള അക്ഷരത്തെ എന്ത് പറയും?</b> സാകിൻ. <b>എത്ര അക്ഷരം ഒരുമിച്ച് ഓതും?</b> രണ്ട് — അതിന് മുമ്പുള്ളതും അതും, ഒരു തവണ."},
+  {t:"gen",f:"sukun"},
+  {t:"note",x:"<b>Keep the look-alikes apart here above all.</b> ث س ص — ذ ز ظ — ت ط — ك ق. With sukūn there is no vowel to carry the sound, so a careless letter is simply the wrong letter.",
+      ml:"<b>ഒരുപോലിരിക്കുന്നവ ഇവിടെയാണ് ഏറ്റവും ശ്രദ്ധിക്കേണ്ടത്.</b> ث س ص — ذ ز ظ — ت ط — ك ق. സുകൂനിൽ ശബ്ദം വഹിക്കാൻ ഹറകത്തില്ല, അതുകൊണ്ട് അശ്രദ്ധമായ അക്ഷരം വെറുതെ തെറ്റായ അക്ഷരമാകും."}
+ ]},
+
+{p:3,t:"Practice: Sukūn",a:"مَشْقُ السُّكُون",
+ tml:"പരിശീലനം: സുകൂൻ",
+ s:"Whole words now, with the sākin inside them.",
+ sml:"ഇനി മുഴുവൻ വാക്കുകൾ, ഉള്ളിൽ സാകിനോടുകൂടി.",
+ b:[
+  {t:"line",x:["اَنْتَ","اِهْدِ","بَعْدُ","بَطْشَ","سَعْىٰ"]},
+  {t:"line",x:["كُنْتُ","لَسْتَ","اَمْرٍ","بَرْدًا","جَمْعًا"]},
+  {t:"line",x:["حَبْلٌ","خُسْرٍ","خَلْقًا","سَبْحًا","سَبْقًا"]},
+  {t:"line",x:["شَأْنٌ","صُبْحًا","ضَبْحًا","عَبْدًا","عَدْنٍ"]},
+  {t:"line",x:["عَشْرٍ","عَصْفٍ","غَرْقًا","غُلْبًا","فَصْلٌ"]},
+  {t:"rule",rt:"QALQALAH AGAIN",rtml:"വീണ്ടും ഖൽഖല",
+   x:"In <span class='ab'>عَبْدًا</span> the bāʾ carries sukūn — it bounces. In <span class='ab'>خَلْقًا</span> the lām does not. Five letters bounce and no others: ق ط ب ج د.",
+   ml:"<span class='ab'>عَبْدًا</span>-യിൽ ബാഇന് സുകൂനുണ്ട് — അത് തെറിക്കും. <span class='ab'>خَلْقًا</span>-യിലെ ലാം തെറിക്കില്ല. അഞ്ച് അക്ഷരങ്ങൾ മാത്രം തെറിക്കും: ق ط ب ج د."},
+  {t:"pr",q:"Which letter here bounces with qalqalah?",qml:"ഇവിടെ ഏത് അക്ഷരമാണ് ഖൽഖലയോടെ തെറിക്കുന്നത്?",o:["اَجْ","اَسْ","اَلْ","اَنْ"],c:0}
+ ]},
+
+{p:3,t:"Shaddah",a:"اَلتَّشْدِيد",
+ tml:"ശദ്ദ",
+ s:"One letter written once and read twice.",
+ sml:"ഒരു തവണ എഴുതി രണ്ട് തവണ ഓതുന്ന അക്ഷരം.",
+ b:[
+  {t:"p",x:"The small shape like three teeth means the letter is doubled. The first of the two carries sukūn and joins what came before; the second carries the vowel and opens what comes after. <span class='ab'>اَبَّ</span> is <i>ab-ba</i>.",
+      ml:"മൂന്ന് പല്ല് പോലുള്ള ചെറിയ രൂപം അക്ഷരം ഇരട്ടിച്ചു എന്ന് അർത്ഥമാക്കുന്നു. രണ്ടിൽ ആദ്യത്തേതിന് സുകൂൻ, അത് മുമ്പുള്ളതിനോട് ചേരും; രണ്ടാമത്തേതിന് ഹറകത്ത്, അത് ശേഷമുള്ളതിലേക്ക് തുറക്കും. <span class='ab'>اَبَّ</span> = <i>അബ്-ബ</i>."},
+  {t:"rule",rt:"THREE QUESTIONS",rtml:"മൂന്ന് ചോദ്യം",
+   x:"<b>What is tashdīd?</b> The three-toothed mark. <b>What is the letter called?</b> Mushaddad. <b>How is it read?</b> Twice — the first joined back with sukūn, the second with its vowel, held firmly.",
+   ml:"<b>തശ്ദീദ് എന്നാൽ എന്ത്?</b> മൂന്ന് പല്ലുള്ള അടയാളം. <b>ആ അക്ഷരത്തെ എന്ത് പറയും?</b> മുശദ്ദദ്. <b>എങ്ങനെ ഓതും?</b> രണ്ട് തവണ — ആദ്യത്തേത് സുകൂനോടെ പിന്നോട്ട് ചേർത്ത്, രണ്ടാമത്തേത് ഹറകത്തോടെ, ഉറപ്പിച്ച്."},
+  {t:"gen",f:"shadda"},
+  {t:"note",x:"<b>Hold it.</b> A shaddah that is rushed is simply not read. Press the letter for a moment — the ear should hear two, not one.",
+      ml:"<b>ഉറപ്പിക്കുക.</b> തിരക്കിട്ട് ഓതുന്ന ശദ്ദ ഓതാത്തതിന് തുല്യമാണ്. അക്ഷരത്തെ ഒരു നിമിഷം അമർത്തുക — ചെവിക്ക് ഒന്നല്ല, രണ്ട് കേൾക്കണം."}
+ ]},
+
+{p:3,t:"Practice: Shaddah",a:"مَشْقُ التَّشْدِيد",
+ tml:"പരിശീലനം: ശദ്ദ",
+ s:"Shaddah alone, then with sukūn, then after a letter of madd.",
+ sml:"ശദ്ദ ഒറ്റയ്ക്ക്, പിന്നെ സുകൂനോടെ, പിന്നെ മദ്ദിന്റെ അക്ഷരത്തിന് ശേഷം.",
+ b:[
+  {t:"h",x:"Shaddah with a vowel",ml:"ഹറകത്തോടുകൂടിയ ശദ്ദ"},
+  {t:"line",x:["بُرَّ","حَصِّلَ","صَدَّقَ","عَدًّا","قَدَّرَ"]},
+  {t:"line",x:["كَذَّبَ","نَعَّمَ","يَظُنُّ","يَحُضُّ","جَنَّةٍ"]},
+  {t:"h",x:"Shaddah meeting sukūn",ml:"സുകൂനുമായി ചേരുന്ന ശദ്ദ"},
+  {t:"line",x:["مَرُّوْا","رَبِّى","مَلَّتْ","حُقَّتْ","خَفَّتْ"]},
+  {t:"line",x:["تَبَّتْ","تَخَلَّتْ","قَدَّمَتْ","وَالصُّبْحِ","وَالشَّمْسِ"]},
+  {t:"h",x:"Shaddah upon shaddah",ml:"ശദ്ദയ്ക്ക് മേൽ ശദ്ദ"},
+  {t:"line",x:["يُزَكِّى","يَذَّكَّرُ","اَلْمُدَّثِّرُ","اَلْمُزَّمِّلُ","عِلِّيِّيْنَ"]},
+  {t:"h",x:"Shaddah after a letter of madd",ml:"മദ്ദിന്റെ അക്ഷരത്തിന് ശേഷമുള്ള ശദ്ദ"},
+  {t:"line",x:["ضَآلًّا","دَآبَّةٍ","حَآجَّكَ","وَلَا الضَّآلِّيْنَ","اَلطَّآمَّةُ"]},
+  {t:"note",x:"<b>This is the longest madd in the Qurʾān.</b> When a letter of madd is followed by a shaddah, the stretch is held for the full six beats — <span class='ab'>وَلَا الضَّآلِّيْنَ</span>. Count it; do not guess it.",
+      ml:"<b>ഖുർആനിലെ ഏറ്റവും നീളമുള്ള മദ്ദ് ഇതാണ്.</b> മദ്ദിന്റെ അക്ഷരത്തിന് ശേഷം ശദ്ദ വന്നാൽ ആറ് മാത്ര മുഴുവൻ നീട്ടണം — <span class='ab'>وَلَا الضَّآلِّيْنَ</span>. എണ്ണുക; ഊഹിക്കരുത്."}
+ ]},
+
+/* ---------------------------------------------------------- PART 4 */
+{p:4,t:"Nūn Sākin and Tanwīn",a:"اَلنُّونُ السَّاكِنَةُ وَالتَّنْوِين",
+ tml:"നൂൻ സാകിനും തൻവീനും",
+ s:"Four rules decide what happens when a sākin nūn meets the letter after it.",
+ sml:"സുകൂനുള്ള നൂൻ അടുത്ത അക്ഷരത്തെ കണ്ടുമുട്ടുമ്പോൾ എന്ത് സംഭവിക്കുമെന്ന് നാല് നിയമങ്ങൾ തീരുമാനിക്കുന്നു.",
+ b:[
+  {t:"p",x:"A nūn with sukūn, and a tanwīn, behave exactly alike. What follows them decides the rule. There are four, and every letter of the alphabet belongs to one of them.",
+      ml:"സുകൂനുള്ള നൂനും തൻവീനും ഒരേപോലെയാണ് പെരുമാറുന്നത്. അവയ്ക്ക് ശേഷം വരുന്നതാണ് നിയമം തീരുമാനിക്കുന്നത്. നാല് നിയമങ്ങളുണ്ട്, അക്ഷരമാലയിലെ ഓരോ അക്ഷരവും അതിലൊന്നിൽ പെടും."},
+  {t:"rules4"},
+  {t:"note",x:"<b>Ghunnah</b> is the hum held in the nose for about two beats. It belongs to idghām with ghunnah, to iqlāb, to ikhfāʾ, and always to a nūn or mīm carrying shaddah.",
+      ml:"<b>ഗുന്ന</b> എന്നാൽ ഏകദേശം രണ്ട് മാത്ര മൂക്കിൽ പിടിക്കുന്ന മൂളലാണ്. ഇത് ഗുന്നയോടുകൂടിയ ഇദ്ഗാമിനും, ഇഖ്‌ലാബിനും, ഇഖ്ഫാഇനും, എപ്പോഴും ശദ്ദയുള്ള നൂനിനും മീമിനും ഉണ്ട്."},
+  {t:"pr",q:"نْ followed by ب — which rule?",qml:"نْ-ന് ശേഷം ب — ഏത് നിയമം?",o:["اِقْلَاب","اِظْهَار","اِخْفَاء","اِدْغَام"],c:0}
+ ]},
+
+{p:4,t:"Mīm Sākin",a:"اَلْمِيمُ السَّاكِنَة",
+ tml:"മീം സാകിൻ",
+ s:"Three rules, and the lips decide all of them.",
+ sml:"മൂന്ന് നിയമങ്ങൾ, മൂന്നും ചുണ്ടുകൾ തീരുമാനിക്കുന്നു.",
+ b:[
+  {t:"mim3"},
+  {t:"line",x:["هُمْ بِهٖ","تَرْمِيْهِمْ","لَهُمْ مَا","عَلَيْهِمْ","اَمْ لَمْ"]},
+  {t:"note",x:"<b>Close the lips gently for ikhfāʾ shafawī.</b> Do not press them shut — that turns the hum into a stop. <span class='ab'>تَرْمِيْهِمْ بِحِجَارَةٍ</span>.",
+      ml:"<b>ഇഖ്ഫാഅ് ശഫവിക്ക് ചുണ്ടുകൾ മൃദുവായി അടയ്ക്കുക.</b> അമർത്തി അടയ്ക്കരുത് — അത് മൂളലിനെ നിർത്തലാക്കും. <span class='ab'>تَرْمِيْهِمْ بِحِجَارَةٍ</span>."}
+ ]},
+
+{p:4,t:"The Marks of Stopping",a:"عَلَامَاتُ الْوَقْف",
+ tml:"വഖ്ഫിന്റെ അടയാളങ്ങൾ",
+ s:"Where to stop, where to carry on, and where the choice is yours.",
+ sml:"എവിടെ നിർത്തണം, എവിടെ തുടരണം, എവിടെ നിങ്ങളുടെ ഇഷ്ടം.",
+ b:[
+  {t:"waqf"},
+  {t:"rule",rt:"QĀʿIDAH",rtml:"ഖാഇദ",
+   x:"When you stop, the last letter takes sukūn — its vowel is dropped. When you stop on a tāʾ marbūṭah it becomes <span class='ab'>هْ</span>. And when breath runs out mid-sentence, go back to the beginning of the phrase rather than starting from a broken word.",
+   ml:"നിർത്തുമ്പോൾ അവസാന അക്ഷരത്തിന് സുകൂൻ വരും — അതിന്റെ ഹറകത്ത് പോകും. താഅ് മർബൂത്വയിൽ നിർത്തിയാൽ അത് <span class='ab'>هْ</span> ആകും. വാക്യത്തിന്റെ നടുവിൽ ശ്വാസം തീർന്നാൽ, മുറിഞ്ഞ വാക്കിൽ നിന്ന് തുടങ്ങാതെ വാചകത്തിന്റെ തുടക്കത്തിലേക്ക് മടങ്ങുക."},
+  {t:"note",x:"<b>Never stop where the meaning breaks.</b> The marks are there precisely so that a reader who does not know Arabic does not stop in the wrong place.",
+      ml:"<b>അർത്ഥം മുറിയുന്നിടത്ത് ഒരിക്കലും നിർത്തരുത്.</b> അറബി അറിയാത്ത ഒരാൾ തെറ്റായ സ്ഥലത്ത് നിർത്താതിരിക്കാൻ വേണ്ടിയാണ് ഈ അടയാളങ്ങൾ."}
+ ]},
+
+{p:4,t:"Written One Way, Read Another",a:"رَسْمُ الْقُرْآن",
+ tml:"എഴുതുന്നത് ഒരുപോലെ, ഓതുന്നത് മറ്റൊരുപോലെ",
+ s:"A few words in the muṣḥaf keep an old spelling. Learn them by sight.",
+ sml:"മുസ്ഹഫിലെ ചില വാക്കുകൾ പഴയ എഴുത്തുരീതി നിലനിർത്തുന്നു. കണ്ട് പഠിക്കുക.",
+ b:[
+  {t:"p",x:"The Qurʾān is written as it was written in the time of ʿUthmān ؓ. In a handful of places that spelling and the recitation differ. They are few — learn them once and they never trouble you again.",
+      ml:"ഉസ്മാൻ ؓ-ന്റെ കാലത്ത് എഴുതിയതുപോലെയാണ് ഖുർആൻ എഴുതിയിരിക്കുന്നത്. ചുരുക്കം ചില സ്ഥലങ്ങളിൽ ആ എഴുത്തും ഓത്തും വ്യത്യാസപ്പെടും. അവ കുറവാണ് — ഒരിക്കൽ പഠിച്ചാൽ പിന്നെ ഒരിക്കലും പ്രയാസമുണ്ടാക്കില്ല."},
+  {t:"rasm"},
+  {t:"rem",x:"Written for the eye of the ḥāfiẓ, read with the tongue of the qāriʾ.",
+      ml:"ഹാഫിളിന്റെ കണ്ണിന് വേണ്ടി എഴുതിയിരിക്കുന്നു, ഖാരിഇന്റെ നാവുകൊണ്ട് ഓതുന്നു."}
+ ]},
+
+{p:4,t:"How It Should Sound",a:"خَاتِمَة",
+ tml:"എങ്ങനെ കേൾക്കണം",
+ s:"The qualities a recitation should have, and the faults it must not.",
+ sml:"ഓത്തിന് ഉണ്ടാകേണ്ട ഗുണങ്ങളും ഉണ്ടാകാൻ പാടില്ലാത്ത കുറ്റങ്ങളും.",
+ b:[
+  {t:"h",x:"What recitation should have",ml:"ഓത്തിന് ഉണ്ടാകേണ്ടത്"},
+  {t:"virt"},
+  {t:"h",x:"What must be kept away from it",ml:"ഓത്തിൽ നിന്ന് അകറ്റേണ്ടത്"},
+  {t:"faults"},
+  {t:"rule",rt:"AND NOW",rtml:"ഇനി",
+   x:"If this qāʿidah has been worked through with care — every letter from its own place, every ḥarakah its own length — the Qurʾān is now open. Begin with the short sūrahs, slowly, with a teacher listening.",
+   ml:"ഈ ഖാഇദ ശ്രദ്ധയോടെ പഠിച്ചുതീർത്തെങ്കിൽ — ഓരോ അക്ഷരവും അതിന്റെ സ്ഥാനത്തുനിന്ന്, ഓരോ ഹറകത്തും അതിന്റെ അളവിൽ — ഇനി ഖുർആൻ തുറന്നിരിക്കുന്നു. ചെറിയ സൂറകളിൽ നിന്ന് തുടങ്ങുക, പതുക്കെ, ഒരു ഉസ്താദ് കേട്ടുകൊണ്ട്."},
+  {t:"rem",x:"The one who recites the Qurʾān with difficulty, stumbling over it, has two rewards. — Bukhārī and Muslim",
+      ml:"ഖുർആൻ പ്രയാസപ്പെട്ട്, തപ്പിത്തടഞ്ഞ് ഓതുന്നവന് രണ്ട് പ്രതിഫലമുണ്ട്. — ബുഖാരിയും മുസ്‌ലിമും"}
+ ]}
+];
+
+/* ---------------- data for the rule blocks ---------------- */
+const SIF=[
+ {a:"اَلْهَمْس / اَلْجَهْر",en:["Whispered or voiced","The breath runs on in <span class='ab'>فَحَثَّهُ شَخْصٌ سَكَتْ</span>. In every other letter the voice stops it."],
+  ml:["മന്ത്രിക്കുന്നതോ ശബ്ദമുള്ളതോ","<span class='ab'>فَحَثَّهُ شَخْصٌ سَكَتْ</span>-ൽ ശ്വാസം ഒഴുകും. മറ്റെല്ലാ അക്ഷരത്തിലും ശബ്ദം അതിനെ തടയും."]},
+ {a:"اَلشِّدَّة / اَلرَّخَاوَة",en:["Hard or soft","The sound stops dead in <span class='ab'>اَجِدْ قَطٍ بَكَتْ</span>; it flows in the rest."],
+  ml:["കഠിനമോ മൃദുവോ","<span class='ab'>اَجِدْ قَطٍ بَكَتْ</span>-ൽ ശബ്ദം പൂർണ്ണമായി നിൽക്കും; ബാക്കിയുള്ളവയിൽ ഒഴുകും."]},
+ {a:"اَلْاِسْتِعْلَاء / اَلْاِسْتِفَال",en:["Raised or lowered","The tongue rises for <span class='ab'>خُصَّ ضَغْطٍ قِظْ</span>, making the letter heavy. Every other letter is light."],
+  ml:["ഉയരുന്നതോ താഴുന്നതോ","<span class='ab'>خُصَّ ضَغْطٍ قِظْ</span>-ന് നാവ് ഉയരും, അക്ഷരം ഘനമുള്ളതാകും. മറ്റെല്ലാ അക്ഷരവും ലഘുവാണ്."]},
+ {a:"اَلْاِطْبَاق / اَلْاِنْفِتَاح",en:["Covered or open","For ص ض ط ظ the tongue covers the roof of the mouth entirely. These four are the heaviest letters."],
+  ml:["മൂടുന്നതോ തുറക്കുന്നതോ","ص ض ط ظ-ന് നാവ് അണ്ണാക്കിനെ പൂർണ്ണമായി മൂടും. ഈ നാലാണ് ഏറ്റവും ഘനമുള്ള അക്ഷരങ്ങൾ."]},
+ {a:"اَلْقَلْقَلَة",en:["The bounce","ق ط ب ج د echo when they carry sukūn — <span class='ab'>قُطْبُ جَدٍّ</span>."],
+  ml:["തെറിക്കൽ","ق ط ب ج د സുകൂൻ വരുമ്പോൾ മുഴങ്ങും — <span class='ab'>قُطْبُ جَدٍّ</span>."]}
+];
+
+const R4=[
+ {n:"اِظْهَار",t:"Iẓhār",tml:"ഇള്ഹാർ",l:"ء ه ع ح غ خ",
+  en:"Say the nūn clearly, with no hum, when a throat letter follows.",
+  ml:"തൊണ്ടയിലെ അക്ഷരം വന്നാൽ നൂൻ വ്യക്തമായി, മൂളലില്ലാതെ പറയുക.",ex:"مَنْ اٰمَنَ"},
+ {n:"اِدْغَام",t:"Idghām",tml:"ഇദ്ഗാം",l:"ي ر م ل و ن",
+  en:"Merge the nūn into the next letter. With ي ن م و it keeps a hum; with ل ر it does not.",
+  ml:"നൂനിനെ അടുത്ത അക്ഷരത്തിൽ ലയിപ്പിക്കുക. ي ن م و-യിൽ മൂളലുണ്ട്; ل ر-യിൽ ഇല്ല.",ex:"مِنْ رَّبِّهِمْ"},
+ {n:"اِقْلَاب",t:"Iqlāb",tml:"ഇഖ്‌ലാബ്",l:"ب",
+  en:"Turn the nūn into a mīm, with a hum, when bāʾ follows.",
+  ml:"ബാഅ് വന്നാൽ നൂനിനെ മീമാക്കി മാറ്റുക, മൂളലോടെ.",ex:"مِنْ بَعْدِ"},
+ {n:"اِخْفَاء",t:"Ikhfāʾ",tml:"ഇഖ്ഫാഅ്",l:"the remaining fifteen",lml:"ബാക്കി പതിനഞ്ച്",
+  en:"Hide the nūn between clear and merged — the tongue does not touch, and a hum is held.",
+  ml:"നൂനിനെ വ്യക്തതയ്ക്കും ലയനത്തിനും ഇടയിൽ മറയ്ക്കുക — നാവ് തൊടില്ല, മൂളൽ പിടിക്കും.",ex:"مِنْ قَبْلُ"}
+];
+
+const M3=[
+ {n:"اِخْفَاء شَفَوِي",t:"Ikhfāʾ shafawī",tml:"ഇഖ്ഫാഅ് ശഫവി",l:"ب",
+  en:"Hide the mīm with a hum when bāʾ follows — lips lightly together.",
+  ml:"ബാഅ് വന്നാൽ മീമിനെ മൂളലോടെ മറയ്ക്കുക — ചുണ്ടുകൾ മൃദുവായി ചേർത്ത്.",ex:"تَرْمِيْهِمْ بِحِجَارَةٍ"},
+ {n:"اِدْغَام مِثْلَيْن",t:"Idghām mithlayn",tml:"ഇദ്ഗാം മിഥ്‌ലൈൻ",l:"م",
+  en:"Merge mīm into mīm, with a hum.",ml:"മീമിനെ മീമിൽ ലയിപ്പിക്കുക, മൂളലോടെ.",ex:"لَهُمْ مَّا"},
+ {n:"اِظْهَار شَفَوِي",t:"Iẓhār shafawī",tml:"ഇള്ഹാർ ശഫവി",l:"the other twenty-six",lml:"ബാക്കി ഇരുപത്തിയാറ്",
+  en:"Say the mīm clearly — take special care before ف and و.",
+  ml:"മീം വ്യക്തമായി പറയുക — ف-ന്റെയും و-ന്റെയും മുമ്പിൽ പ്രത്യേകം ശ്രദ്ധിക്കുക.",ex:"عَلَيْهِمْ وَلَا"}
+];
+
+const WQ=[
+ {m:"مـ",en:"Must stop. Carrying on changes the meaning.",ml:"നിർബന്ധമായും നിർത്തണം. തുടർന്നാൽ അർത്ഥം മാറും."},
+ {m:"ط",en:"An absolute stop — the sentence is complete.",ml:"പൂർണ്ണമായ നിർത്തം — വാക്യം തീർന്നു."},
+ {m:"ج",en:"A permitted stop. Either is fine.",ml:"അനുവദനീയമായ നിർത്തം. രണ്ടും ശരി."},
+ {m:"ز",en:"Better to carry on.",ml:"തുടരുന്നതാണ് നല്ലത്."},
+ {m:"ص",en:"Better to carry on, though a stop is allowed.",ml:"തുടരുന്നതാണ് നല്ലത്, നിർത്താം എങ്കിലും."},
+ {m:"قلے",en:"Stopping is better.",ml:"നിർത്തുന്നതാണ് നല്ലത്."},
+ {m:"صلے",en:"Carrying on is better.",ml:"തുടരുന്നതാണ് നല്ലത്."},
+ {m:"لا",en:"Do not stop here.",ml:"ഇവിടെ നിർത്തരുത്."},
+ {m:"∴ ∴",en:"Stop at one of the two, never at both.",ml:"രണ്ടിൽ ഒന്നിൽ നിർത്തുക, ഒരിക്കലും രണ്ടിലും അല്ല."},
+ {m:"س",en:"A short pause — hold the sound without breathing.",ml:"ചെറിയ നിർത്തം — ശ്വാസം എടുക്കാതെ ശബ്ദം പിടിക്കുക."}
+];
+
+const RASM=[
+ {w:"اَنَا",r:"اَنَ",s:"many places",sml:"പല സ്ഥലങ്ങളിൽ"},
+ {w:"لَا اِلَى اللّٰهِ",r:"لَا اِلَى اللّٰهِ",s:"al-Anbiyāʾ",sml:"അൽ-അൻബിയാഅ്"},
+ {w:"ثَمُوْدَا",r:"ثَمُوْدَ",s:"Hūd",sml:"ഹൂദ്"},
+ {w:"سَلَاسِلَا",r:"سَلَاسِلَ",s:"al-Insān",sml:"അൽ-ഇൻസാൻ"},
+ {w:"قَوَارِيْرَا",r:"قَوَارِيْرَ",s:"al-Insān",sml:"അൽ-ഇൻസാൻ"},
+ {w:"لَكِنَّا",r:"لَكِنَّ",s:"al-Kahf",sml:"അൽ-കഹ്ഫ്"}
+];
+
+const VIRT=[
+ {a:"تَرْتِيل",en:"Reciting slowly and clearly, letter by letter.",ml:"പതുക്കെയും വ്യക്തമായും, അക്ഷരം അക്ഷരമായി ഓതുക."},
+ {a:"تَجْوِيد",en:"Giving every letter its place and its qualities.",ml:"ഓരോ അക്ഷരത്തിനും അതിന്റെ സ്ഥാനവും സ്വഭാവങ്ങളും നൽകുക."},
+ {a:"تَحْقِيق",en:"Taking full measure, as in teaching and in learning.",ml:"പൂർണ്ണ അളവ് എടുക്കുക, പഠിപ്പിക്കുമ്പോഴും പഠിക്കുമ്പോഴും പോലെ."},
+ {a:"تَدْوِير",en:"A middle pace — neither hurried nor drawn out.",ml:"മധ്യമമായ വേഗത — തിരക്കുമില്ല, വലിച്ചുനീട്ടലുമില്ല."},
+ {a:"تَوْقِير",en:"Reciting with awe, knowing Whose words these are.",ml:"ഇത് ആരുടെ വചനമാണെന്ന് അറിഞ്ഞ്, ഭയഭക്തിയോടെ ഓതുക."}
+];
+
+const FAULTS=[
+ {a:"تَرْعِيد",en:"Shaking the voice as if trembling or singing.",ml:"വിറയ്ക്കുന്നതുപോലെയോ പാടുന്നതുപോലെയോ ശബ്ദം കുലുക്കുക."},
+ {a:"تَطْرِيب",en:"Stretching a sound for the sake of a tune.",ml:"ഈണത്തിന് വേണ്ടി ശബ്ദം നീട്ടുക."},
+ {a:"تَحْرِيف",en:"Changing a letter or a vowel from what it is.",ml:"അക്ഷരമോ ഹറകത്തോ ഉള്ളതിൽ നിന്ന് മാറ്റുക."},
+ {a:"تَمْطِيط",en:"Dragging the madd past its measure.",ml:"മദ്ദിനെ അതിന്റെ അളവിനപ്പുറം വലിച്ചുനീട്ടുക."},
+ {a:"تَرْقِيص",en:"Bouncing the voice up and down.",ml:"ശബ്ദം മുകളിലേക്കും താഴേക്കും കുതിപ്പിക്കുക."},
+ {a:"تَعَجُّل",en:"Rushing, so that letters are swallowed.",ml:"തിരക്കുകൂട്ടി അക്ഷരങ്ങൾ വിഴുങ്ങുക."}
+];
+
+/* ---------------- rendering ---------------- */
+let LANG="en";
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+/* a block's text in the chosen language, falling back to English */
+/* A block keeps its Malayalam under "ml" for the main text and under
+   "<key>ml" for the rest, so the lookup differs for the two. */
+const tx=(b,k)=>{
+  if(LANG!=="ml") return b[k];
+  const mk = k==="x" ? "ml" : k+"ml";
+  return b[mk]!==undefined ? b[mk] : b[k];
+};
+const pick=(en,ml)=> LANG==="ml"&&ml!==undefined?ml:en;
+
+const cell=(it)=>{
+  const g=typeof it==="string"?it:it.g, nm=typeof it==="string"?"":it.nm;
+  return '<div class="cell"><span class="g">'+g+'</span>'+(nm?'<span class="nm">'+esc(nm)+'</span>':'')+'</div>';
+};
+const gridOf=(items,cols,big)=>'<div class="grid c'+cols+(big?' big':'')+'">'+items.map(cell).join("")+'</div>';
+
+/* the generated drills */
+const GEN={
+  letters:()=>gridOf(L.map(x=>({g:x.a,nm:pick(x.e,x.m)})),7,1),
+  harakat:()=>gridOf([].concat(...L.filter(x=>x.a!=="ا").map(x=>["َ","ِ","ُ"].map(h=>x.a+h))),6,0),
+  tanwin:()=>gridOf([].concat(...L.filter(x=>x.a!=="ا").slice(0,18).map(x=>["ً","ٍ","ٌ"].map(h=>x.a+h))),6,0),
+  sukun:()=>gridOf([].concat(...L.filter(x=>!"اوي".includes(x.a)).map(x=>["َ","ِ","ُ"].map(h=>"ا"+h+x.a+"ْ"))),5,0),
+  shadda:()=>gridOf([].concat(...L.filter(x=>!"اوي".includes(x.a)).slice(0,20).map(x=>["َ","ِ","ُ"].map(h=>"ا"+h+x.a+"ّ"+h))),5,0)
+};
+
+function formsTable(){
+  const h=pick(["Letter","Alone","Beginning","Middle","End"],["അക്ഷരം","ഒറ്റയ്ക്ക്","തുടക്കം","നടുവിൽ","അവസാനം"]);
+  let o='<table class="forms"><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr>';
+  L.forEach(x=>{ o+='<tr><td class="nm">'+esc(pick(x.e,x.m))+'</td><td>'+form(x.a,"iso")+'</td><td>'+form(x.a,"ini")+
+     '</td><td>'+form(x.a,"med")+'</td><td>'+form(x.a,"fin")+'</td></tr>'; });
+  return o+'</table>';
+}
+
+const SPECIAL={
+  mk:()=>'<div class="mk">'+MK.map(m=>'<div class="mkrow"><span class="mkar">'+m.ar+
+        '</span><span class="mkx">'+pick(m.en,m.ml)+'</span></div>').join("")+'</div>',
+  sif:()=>'<div class="mk">'+SIF.map(s=>{const t=pick(s.en,s.ml);
+        return '<div class="mkrow"><span class="mkar">'+s.a+'</span><span class="mkx"><b>'+esc(t[0])+'</b><br>'+t[1]+'</span></div>';}).join("")+'</div>',
+  rules4:()=>'<div class="mk">'+R4.map(r=>'<div class="mkrow"><span class="mkar">'+r.n+
+        '</span><span class="mkx"><b>'+esc(pick(r.t,r.tml))+'</b> &middot; <span class="ab">'+
+        (r.lml&&LANG==="ml"?esc(r.lml):r.l)+'</span><br>'+pick(r.en,r.ml)+
+        ' <span class="ab">'+r.ex+'</span></span></div>').join("")+'</div>',
+  mim3:()=>'<div class="mk">'+M3.map(r=>'<div class="mkrow"><span class="mkar">'+r.n+
+        '</span><span class="mkx"><b>'+esc(pick(r.t,r.tml))+'</b> &middot; <span class="ab">'+
+        (r.lml&&LANG==="ml"?esc(r.lml):r.l)+'</span><br>'+pick(r.en,r.ml)+
+        ' <span class="ab">'+r.ex+'</span></span></div>').join("")+'</div>',
+  waqf:()=>'<div class="mk">'+WQ.map(w=>'<div class="mkrow"><span class="mkar">'+w.m+
+        '</span><span class="mkx">'+pick(w.en,w.ml)+'</span></div>').join("")+'</div>',
+  rasm:()=>{const h=pick(["Written","Read","Where"],["എഴുതുന്നത്","ഓതുന്നത്","എവിടെ"]);
+        return '<table class="forms"><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr>'+
+        RASM.map(r=>'<tr><td>'+r.w+'</td><td>'+r.r+'</td><td class="nm">'+esc(pick(r.s,r.sml))+'</td></tr>').join("")+'</table>';},
+  virt:()=>'<div class="mk">'+VIRT.map(v=>'<div class="mkrow"><span class="mkar">'+v.a+
+        '</span><span class="mkx">'+pick(v.en,v.ml)+'</span></div>').join("")+'</div>',
+  faults:()=>'<div class="mk">'+FAULTS.map(v=>'<div class="mkrow"><span class="mkar">'+v.a+
+        '</span><span class="mkx">'+pick(v.en,v.ml)+'</span></div>').join("")+'</div>',
+  forms:formsTable
+};
+
+let prN=0;
+function block(b){
+  switch(b.t){
+    case "h":    return '<h3 class="bh">'+esc(tx(b,"x"))+'</h3>';
+    case "p":    return '<p class="bt">'+tx(b,"x")+'</p>';
+    case "note": return '<div class="note">'+tx(b,"x")+'</div>';
+    case "rem":  return '<div class="rem">'+tx(b,"x")+'</div>';
+    case "rule": return '<div class="rulebox"><span class="rt">'+esc(tx(b,"rt"))+'</span>'+tx(b,"x")+'</div>';
+    case "grid": return gridOf(b.i,b.c,b.big);
+    case "gen":  return GEN[b.f]();
+    case "line": return '<div class="line">'+b.x.map(w=>'<span>'+w+'</span>').join("")+'</div>';
+    case "pr":   {
+      const id="pr"+(++prN);
+      return '<div class="pr" id="'+id+'"><div class="ph"><span class="chip">'+
+        esc(pick("PRACTICE","പരിശീലനം"))+'</span><span class="pt">'+esc(tx(b,"q"))+'</span></div>'+
+        '<div class="opts">'+b.o.map((o,i)=>'<button type="button" class="opt" data-i="'+i+'" data-c="'+b.c+'">'+o+'</button>').join("")+'</div>'+
+        '<div class="prmsg"></div></div>';
+    }
+    default: return SPECIAL[b.t] ? SPECIAL[b.t]() : "";
+  }
+}
+
+function render(){
+  prN=0;
+  const ml=LANG==="ml";
+  document.body.classList.toggle("lang-ml",ml);
+  document.documentElement.lang=ml?"ml":"en";
+  document.getElementById("btnEn").classList.toggle("on",!ml);
+  document.getElementById("btnMl").classList.toggle("on",ml);
+  document.getElementById("barMeta").textContent=ml?(LS.length+" പാഠങ്ങൾ · ഖുർആൻ"):(LS.length+" lessons · Qurʾān");
+
+  let o="";
+  /* cover */
+  o+='<section class="page p1 cover"><div class="cml">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>'+
+     '<div class="car">النُّورَانِيَّة</div><div class="cen">AN-NŪRĀNIYYAH</div>'+
+     '<div class="crule"></div><div class="csub">'+
+     (ml?"ഖുർആൻ ഓതാൻ പഠിക്കുന്ന കുട്ടിക്ക് — അക്ഷരം മുതൽ ഓത്തിന്റെ നിയമങ്ങൾ വരെ, ക്രമപ്രകാരം."
+        :"For the child learning to read the Qurʾān — from the letter to the rules of recitation, in order.")+
+     '</div><div class="cfoot"><span class="cbrand">Manzilul<b>Quran</b></span><br>'+
+     (ml?"ഇ-ലേണിംഗ് അക്കാദമി · "+LS.length+" പാഠങ്ങൾ, നാല് ഭാഗം":"E-learning Academy · "+LS.length+" lessons in four parts")+
+     '</div><div class="pgnum">1</div></section>';
+
+  /* contents */
+  o+='<section class="page p1"><div class="lhead"><div class="ltitle">'+
+     (ml?"ഉള്ളടക്കം":"Contents")+'</div></div><div class="toc">';
+  let cp=0;
+  LS.forEach((l,i)=>{
+    if(l.p!==cp){cp=l.p;const pt=P.find(x=>x.n===cp);
+      o+='</div><div class="partlbl">'+esc(ml?pt.ml:pt.en)+'</div><div class="toc">';}
+    o+='<a href="#l'+(i+1)+'"><span class="tn">'+(i+1)+'</span><span class="tt">'+
+       esc(ml?l.tml:l.t)+'</span><span class="ta">'+l.a+'</span></a>';
+  });
+  o+='</div><div class="pgnum">2</div></section>';
+
+  /* lessons */
+  LS.forEach((l,i)=>{
+    o+='<section class="page p'+l.p+'" id="l'+(i+1)+'"><div class="lhead">'+
+       '<span class="lnum">'+(ml?"പാഠം ":"LESSON ")+(i+1)+'</span>'+
+       '<div class="ltitle"><span class="arb">'+l.a+'</span>'+esc(ml?l.tml:l.t)+'</div>'+
+       '<div class="lsub">'+esc(ml?l.sml:l.s)+'</div></div>';
+    l.b.forEach(b=>{o+=block(b);});
+    o+='<div class="pgnum">'+(i+3)+' · '+esc(ml?l.tml:l.t)+'</div></section>';
+  });
+  document.getElementById("book").innerHTML=o;
+}
+
+/* practice: one tap answers it */
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".opt"); if(!b) return;
+  const box=b.closest(".pr"), msg=box.querySelector(".prmsg");
+  const right=b.dataset.i===b.dataset.c;
+  b.classList.add(right?"ok":"no");
+  if(right){
+    box.querySelectorAll(".opt").forEach(x=>x.classList.add("done"));
+    msg.textContent=LANG==="ml"?"ശരി ✓":"Correct ✓"; msg.className="prmsg win";
+  }else{
+    msg.textContent=LANG==="ml"?"വീണ്ടും നോക്കൂ":"Try again"; msg.className="prmsg lose";
+    setTimeout(()=>b.classList.remove("no"),400);
+  }
+});
+
+function setLang(l){
+  LANG=l;
+  try{localStorage.setItem("nur_lang",l);}catch(e){}
+  const y=window.scrollY; render(); window.scrollTo(0,y);
+}
+document.getElementById("btnEn").addEventListener("click",()=>setLang("en"));
+document.getElementById("btnMl").addEventListener("click",()=>setLang("ml"));
+try{const s=localStorage.getItem("nur_lang"); if(s==="ml")LANG="ml";}catch(e){}
+render();
+</script>
+</body>
+</html>

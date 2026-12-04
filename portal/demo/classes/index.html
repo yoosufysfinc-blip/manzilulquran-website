@@ -638,7 +638,7 @@
     </div>
   </div>
 
-  <!-- STUDY MATERIAL MODAL — stacks above the class-sheet modal; grouped by level (sm-picker.v1.js) -->
+  <!-- STUDY MATERIAL MODAL — stacks above the class-sheet modal; grouped by level (sm-picker.v2.js) -->
   <div class="modal-backdrop sm-modal-backdrop" id="smModal">
     <div class="modal sm-modal">
       <div class="modal-head">
@@ -716,8 +716,8 @@ window.MQ_SUPABASE_PREFIX = "clsdemo_";
 
 <script src="/assets/classes/engine.v1.js"></script>
 <script src="/assets/classes/api.v10.js"></script>
-<script src="/assets/classes/catalog.v2.js"></script>
-<script src="/assets/classes/sm-picker.v1.js"></script>
+<script src="/assets/classes/catalog.v3.js"></script>
+<script src="/assets/classes/sm-picker.v2.js"></script>
 <script>
 /* =================================================================
    ░░  CLASSES ADMIN  ░░
@@ -2718,7 +2718,7 @@ function smStringify(list){
   return clean.length ? JSON.stringify(clean) : "";
 }
 
-/* smBuild(), smCollect() and smSummaryLabel() live in /assets/classes/sm-picker.v1.js (grouped by level). */
+/* smBuild(), smCollect() and smSummaryLabel() live in /assets/classes/sm-picker.v2.js (grouped by level). */
 
 function updateSmSummary(){
   const label = smSummaryLabel();

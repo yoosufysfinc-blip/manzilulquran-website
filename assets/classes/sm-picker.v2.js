@@ -5,10 +5,11 @@
      Foundation · Level 1   (books in study-material/foundation-of-islamic-studies/)
      Tharbiya   · Level 2   (books in study-material/tharbiya-level-2/)
      Thazkiya   · Level 3   (books in study-material/thazkiya-level-3/)
-   The level comes from each book's PATH folder in catalog.v2.js — not
-   from its key (two keys do not match their folders; see catalog.v2.js).
+     Qurʾān                  (books in study-material/quran/)
+   The level comes from each book's PATH folder in catalog.v3.js — not
+   from its key (two keys do not match their folders; see catalog.v3.js).
 
-   The window opens on the three levels. A level that already has a
+   The window opens on the four groups. A level that already has a
    chosen book opens by itself. Each chosen book is either the whole
    course or chosen lessons.
 
@@ -17,9 +18,9 @@
    A stored key that is no longer in the catalog is kept (shown at the
    top with a remove button), so saving never drops it silently.
 
-   Needs catalog.v2.js (SM_CATALOG) and the page's escapeHtml() and
+   Needs catalog.v3.js (SM_CATALOG) and the page's escapeHtml() and
    updateSmSummary(). Defines smBuild(), smCollect(), smSummaryLabel().
-   Load it after catalog.v2.js and BEFORE the page's own script.
+   Load it after catalog.v3.js and BEFORE the page's own script.
 
    PUBLISHED FILES ARE IMMUTABLE. Create sm-picker.v2.js to change this.
    ================================================================= */
@@ -27,7 +28,8 @@
 const SMP_LEVELS = [
   { id: "l1", tag: "L1", name: "Foundation", sub: "Learning to read Arabic · ages 4–10", folder: "/foundation-of-islamic-studies/" },
   { id: "l2", tag: "L2", name: "Tharbiya",   sub: "Faith and good character · ages 8–12", folder: "/tharbiya-level-2/" },
-  { id: "l3", tag: "L3", name: "Thazkiya",   sub: "Purifying the heart · the next step",   folder: "/thazkiya-level-3/" }
+  { id: "l3", tag: "L3", name: "Thazkiya",   sub: "Purifying the heart · the next step",   folder: "/thazkiya-level-3/" },
+  { id: "qr", tag: "Q",  name: "Qurʾān",     sub: "Reading the Book itself · any age",     folder: "/quran/" }
 ];
 const SMP = { sel: {}, mode: {}, open: {}, extra: [] };
 
