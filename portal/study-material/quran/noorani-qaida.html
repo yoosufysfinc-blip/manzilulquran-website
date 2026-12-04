@@ -69,8 +69,10 @@ body.lang-ml .ml-tight{line-height:1.7}
 
 /* ---------- lesson head ---------- */
 .lhead{border-bottom:2.5px solid var(--acc);padding-bottom:7px;margin-bottom:12px}
-.lnum{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:11px;
-  letter-spacing:1px;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.lnum{display:inline-flex;align-items:center;gap:6px;background:transparent;
+  color:var(--acc);font-weight:700;font-size:11px;letter-spacing:1px;margin-bottom:5px}
+.lnum i{font-style:normal;width:21px;height:21px;border-radius:50%;background:var(--acc);
+  color:#fff;display:grid;place-items:center;font-size:11.5px}
 .ltitle{font-family:'Lora',serif;font-size:21px;font-weight:700;color:var(--acc);line-height:1.3}
 body.lang-ml .ltitle{font-family:'Anek Malayalam',serif;font-size:20px}
 .ltitle .arb{font-family:var(--ar);color:var(--gold);font-size:20px;margin-right:7px}
@@ -79,37 +81,57 @@ body.lang-ml .ltitle{font-family:'Anek Malayalam',serif;font-size:20px}
 /* ---------- text blocks ---------- */
 h3.bh{font-family:'Lora',serif;font-size:15px;color:var(--acc);margin:13px 0 6px}
 body.lang-ml h3.bh{font-family:'Anek Malayalam',serif}
-p.bt{font-size:13px;margin:6px 0;color:var(--ink)}
-.note{background:var(--accbg);border-left:3.5px solid var(--acc);
-  border-radius:0 8px 8px 0;padding:9px 12px;margin:10px 0;font-size:12.5px}
-.rulebox{background:var(--gold-l);border:1.5px solid var(--gold);border-radius:10px;
-  padding:10px 13px;margin:11px 0;font-size:12.5px}
-.rulebox .rt{font-weight:700;color:#7A5C14;font-size:11px;letter-spacing:.8px;display:block;margin-bottom:3px}
+p.bt{font-size:12.3px;margin:5px 0;color:var(--soft);line-height:1.6}
+body.lang-ml p.bt{line-height:1.8}
+.note{background:var(--accbg);border-left:3px solid var(--acc);
+  border-radius:0 6px 6px 0;padding:7px 11px;margin:9px 0;font-size:12px;line-height:1.65}
+.rulebox{background:#FFFDF6;border:1.5px solid var(--gold);border-radius:6px;
+  padding:7px 11px;margin:9px 0;font-size:12px;line-height:1.65}
+.rulebox .rt{font-weight:800;color:#C0392B;font-size:10.5px;letter-spacing:.6px;
+  margin-left:7px;float:right;background:var(--gold-l);padding:1px 7px;border-radius:4px}
 .rem{text-align:center;font-family:'Lora',serif;font-style:italic;color:var(--em);
   background:var(--em-l);border-radius:10px;padding:10px 14px;margin:13px 0 0;font-size:13px}
 body.lang-ml .rem{font-family:'Anek Malayalam',serif;font-style:normal}
 
 /* ---------- the letter grid: the heart of a qāʿidah ---------- */
-.grid{display:grid;gap:5px;margin:10px 0;direction:rtl}
-.cell{background:#fff;border:1.5px solid var(--edge);border-radius:9px;
+.grid{display:grid;gap:0;margin:11px 0;direction:rtl;background:#fff;
+  border:2px solid var(--rule);border-radius:4px;overflow:hidden}
+.cell{border:.5px solid var(--rule);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:7px 3px;min-height:52px}
-.cell .g{font-family:var(--ar);font-size:27px;line-height:1.45;color:var(--ink)}
-.cell .nm{font-size:9px;color:var(--soft);margin-top:2px;direction:ltr;font-weight:500}
+  padding:6px 2px;min-height:54px}
+.cell .g{font-family:var(--ar);font-size:30px;line-height:1.5}
+.cell .nm{font-size:8.5px;color:var(--soft);margin-top:1px;direction:ltr;font-weight:500}
 .cell.hl{background:var(--accbg);border-color:var(--acc)}
 .cell.wide{grid-column:span 2}
+/* 29 letters never divide evenly into a row, so the last cell stretches to
+   the end of its line and the grid does not close on a stray empty box. */
+.grid>.cell:last-child{grid-column-end:-1}
 .grid.c3{grid-template-columns:repeat(3,1fr)}
 .grid.c4{grid-template-columns:repeat(4,1fr)}
 .grid.c5{grid-template-columns:repeat(5,1fr)}
 .grid.c6{grid-template-columns:repeat(6,1fr)}
 .grid.c7{grid-template-columns:repeat(7,1fr)}
-.grid.big .g{font-size:34px}
-.grid.sm .g{font-size:22px}
+.grid.big .g{font-size:38px}
+.grid.sm .g{font-size:24px}
+/* Each letter takes its own colour, rotating down the grid. This is what a
+   rangīn qāʿidah does: the eye separates the shapes before the name is known. */
+.cell:nth-child(6n+1) .g,.line span:nth-child(6n+1){color:#C0392B}
+.cell:nth-child(6n+2) .g,.line span:nth-child(6n+2){color:#17663F}
+.cell:nth-child(6n+3) .g,.line span:nth-child(6n+3){color:#D2691E}
+.cell:nth-child(6n+4) .g,.line span:nth-child(6n+4){color:#A0208C}
+.cell:nth-child(6n+5) .g,.line span:nth-child(6n+5){color:#1F5C82}
+.cell:nth-child(6n+6) .g,.line span:nth-child(6n+6){color:#1A1A1A}
+.forms td:nth-child(2){color:#C0392B}
+.forms td:nth-child(3){color:#17663F}
+.forms td:nth-child(4){color:#D2691E}
+.forms td:nth-child(5){color:#A0208C}
 
 /* a line of words, read right to left */
-.line{direction:rtl;background:#fff;border:1.5px solid var(--edge);border-radius:10px;
-  padding:9px 12px;margin:7px 0;font-family:var(--ar);font-size:25px;line-height:2.1;
-  display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}
+.line{direction:rtl;background:#fff;border:2px solid var(--rule);border-top-width:0;
+  padding:7px 10px;margin:0;font-family:var(--ar);font-size:27px;line-height:2;
+  display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-around}
+.line:first-of-type{border-top-width:2px}
+.line+.line{border-top:.5px solid var(--rule)}
 .line span{white-space:nowrap}
 
 /* letter-form table */
@@ -694,7 +716,7 @@ const gridOf=(items,cols,big)=>'<div class="grid c'+cols+(big?' big':'')+'">'+it
 
 /* the generated drills */
 const GEN={
-  letters:()=>gridOf(L.map(x=>({g:x.a,nm:pick(x.e,x.m)})),7,1),
+  letters:()=>gridOf(L.map(x=>({g:x.a,nm:pick(x.e,x.m)})),6,1),
   harakat:()=>gridOf([].concat(...L.filter(x=>x.a!=="ا").map(x=>["َ","ِ","ُ"].map(h=>x.a+h))),6,0),
   tanwin:()=>gridOf([].concat(...L.filter(x=>x.a!=="ا").slice(0,18).map(x=>["ً","ٍ","ٌ"].map(h=>x.a+h))),6,0),
   sukun:()=>gridOf([].concat(...L.filter(x=>!"اوي".includes(x.a)).map(x=>["َ","ِ","ُ"].map(h=>"ا"+h+x.a+"ْ"))),5,0),
@@ -791,7 +813,7 @@ function render(){
   /* lessons */
   LS.forEach((l,i)=>{
     o+='<section class="page p'+l.p+'" id="l'+(i+1)+'"><div class="lhead">'+
-       '<span class="lnum">'+(ml?"പാഠം ":"LESSON ")+(i+1)+'</span>'+
+       '<span class="lnum"><i>'+(i+1)+'</i>'+(ml?"തഖ്തി":"TAKHTĪ")+'</span>'+
        '<div class="ltitle"><span class="arb">'+l.a+'</span>'+esc(ml?l.tml:l.t)+'</div>'+
        '<div class="lsub">'+esc(ml?l.sml:l.s)+'</div></div>';
     l.b.forEach(b=>{o+=block(b);});
