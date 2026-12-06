@@ -16,12 +16,11 @@
 <link rel="stylesheet" href="/assets/classes/teachers-admin.v7.css" />
 <link rel="stylesheet" href="/assets/classes/newclass.v5.css" />
 <link rel="stylesheet" href="/assets/classes/newclass.v6.css" />
-<link rel="stylesheet" href="/assets/classes/calpanel.v2.css" />
-<link rel="stylesheet" href="/assets/classes/onetruth.v1.css" />
 <link rel="stylesheet" href="/assets/classes/tdetails.v1.css" />
 <link rel="stylesheet" href="/assets/classes/motion.v1.css" />
 <link rel="stylesheet" href="/assets/classes/standalone.v1.css" />
 <link rel="stylesheet" href="/assets/classes/sm-picker.v1.css" />
+<link rel="stylesheet" href="/assets/classes/focus.v1.css" />
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i class="amb-gold"></i><i class="amb-jade"></i></div>
@@ -97,6 +96,10 @@
       <button class="btn-new" id="newBatchBtn" type="button" aria-label="New batch" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         <span class="lbl">New batch</span>
+      </button>
+      <button class="btn-new" id="newTeacherBtn" type="button" aria-label="New teacher" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="lbl">New teacher</span>
       </button>
       <button class="btn-new" id="tFreeBtn" type="button" aria-label="Who's free?" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -706,7 +709,7 @@
 <!-- DEMO BUILD — demo spreadsheet, demo gate password. -->
 <script>
 window.MQ_BASE       = "/portal/demo";
-window.MQ_PERF       = true;   // TEMPORARY — timing only
+window.MQ_PERF       = false;  // timing log off (set true only while measuring)
 // Stage 4: Supabase is the backend. No Apps Script URL on purpose —
 // with none set, api.v5.js never falls back to the retired Sheet.
 window.MQ_SUPABASE_URL    = "https://uuwboujrotmmpofjynhz.supabase.co";
@@ -814,7 +817,8 @@ function setWorkspace(name, opts){
   // The header action belongs to whichever workspace is open.
   $("newClassBtn").hidden = (name !== "individual");
   $("newBatchBtn").hidden = !batch;
-  $("tFreeBtn").hidden = (name !== "teachers");
+  $("newTeacherBtn").hidden = (name !== "teachers");
+  $("tFreeBtn").hidden = true;   /* Who's free and Cover a class are inside the Teachers tab */
 
   try{ sessionStorage.setItem(WS_KEY, name); }catch(e){}
 
@@ -2706,6 +2710,7 @@ function shareUrl(c){ return SHARE_BASE + "?t=" + encodeURIComponent(c["Share To
 
 /* ---------------- Create / Edit ---------------- */
 $("newClassBtn").onclick = () => (window.CLS_NEW ? CLS_NEW() : openForm(null));
+$("newTeacherBtn").onclick = () => { if(window.NT) NT.open({ onDone: () => { if(window.TA_API) TA_API.paintWorkspace(); } }); };
 
 /* =================================================================
    STUDY MATERIAL CATALOG
@@ -3153,13 +3158,13 @@ function toDateInput(v){
 }
 </script>
 <script src="/assets/classes/chat.v2.js"></script>
-<script src="/assets/classes/teachers-admin.v14.js"></script>
+<script src="/assets/classes/teachers-admin.v15.js"></script>
 <script src="/assets/classes/calsync.v1.js"></script>
-<script src="/assets/classes/newclass.v6.js"></script>
+<script src="/assets/classes/newclass.v7.js"></script>
 <script src="/assets/classes/newteacher.v2.js"></script>
-<script src="/assets/classes/calpanel.v2.js"></script>
-<script src="/assets/classes/onetruth.v1.js"></script>
 <script src="/assets/classes/motion.v1.js"></script>
 <script src="/assets/classes/standalone.v1.js"></script>
+<script src="/assets/classes/focus.v1.js"></script>
+<script src="/assets/classes/demoseed.v1.js"></script>
 </body>
 </html>

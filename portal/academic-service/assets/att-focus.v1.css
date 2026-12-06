@@ -1,0 +1,43 @@
+/* Academic Service engine — att-focus.v1.css. THE DEMO CLASS SHEET'S ATTENDANCE, TIDY ON A PHONE.
+   Loaded by portal/demo/attendance/ after att-month.v1.css.
+   · the list always gets the room that is left: the frame is a column, so a bar added above it (a nudge, a notice)
+     can no longer take the list's row (it squeezed the list to nothing and put the tools in the middle)
+   · the tools wrap to a second line instead of sliding off the screen; the five views fit the bottom bar
+   · day chips in the dark windows are dark; no blur behind windows and bars (it made phones stutter)
+   PUBLISHED FILES ARE IMMUTABLE — create att-focus.v2.css to change this. */
+
+/* ---- the frame: a column; the stage takes what is left ---- */
+html.adm-skin .ax{ display:flex; flex-direction:column; }
+html.adm-skin .ax > *{ flex:none; }
+html.adm-skin .ax > .ax-stage{ flex:1 1 0; min-height:0; }
+
+/* ---- calm: still glows, no blur on the moving parts ---- */
+html.adm-skin .ax::before,html.adm-skin .ax::after{ animation:none; }
+html.adm-skin .ax-top{ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(160deg,#0d4a37,#062a1f); }
+html.adm-skin .modal-scrim{ -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(0,0,0,.78); }
+html.adm-skin .modal{ background:linear-gradient(165deg,#0f4a37 0%,#04231a 100%); }
+
+/* ---- day chips inside the dark windows ---- */
+html.adm-skin .dchip span{ background:rgba(3,27,19,.7); border-color:rgba(201,169,110,.25); color:rgba(250,246,238,.75); }
+html.adm-skin .dchip input:checked+span{ background:linear-gradient(135deg,#e4c987,#c9a961); border-color:transparent; color:#031b13; }
+html.adm-skin .dchip input:focus-visible+span{ outline-color:#e4c987; }
+
+@media (max-width:760px){
+  /* tools: undo · unmarked on one line, the teacher + find box beside them or on its own line — never off the screen */
+  html.adm-skin .ax-tools{ flex-wrap:wrap; overflow:visible; row-gap:8px; padding:10px 12px 10px; }
+  html.adm-skin .ax-tools > .ax-filter{ flex:1 1 230px; min-width:0; }
+  html.adm-skin .ax-filter .ax-sel{ flex:1 1 auto; min-width:0; max-width:none; }
+  html.adm-skin .ax-findw{ flex:1 1 auto; min-width:0; }
+  html.adm-skin .ax-find,html.adm-skin .ax-find:focus{ width:100%; min-width:0; }
+
+  /* the five views share the bar */
+  html.adm-skin .ax-tabin{ display:flex; width:100%; }
+  html.adm-skin .ax-tab{ flex:1 1 auto; min-width:0; padding:0 6px; font-size:12.2px; }
+  html.adm-skin .ax-tab .n{ margin-left:4px; padding:0 5px; }
+}
+@media (max-width:360px){
+  html.adm-skin .ax-tab{ padding:0 4px; font-size:11.4px; }
+}
+
+/* ---- Class days: one student at a time ---- */
+.cdx-selb{ display:none !important; }
