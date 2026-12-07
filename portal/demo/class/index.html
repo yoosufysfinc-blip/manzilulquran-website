@@ -246,8 +246,8 @@
 
     <p class="login-lead">Sign in to open your batch class sheet.</p>
 
-    <label class="login-lbl" for="liEmail">Email</label>
-    <input type="email" id="liEmail" autocomplete="email" placeholder="the email given to the academy" />
+    <label class="login-lbl" for="liPhone">WhatsApp number</label>
+    <input type="tel" id="liPhone" inputmode="tel" autocomplete="tel" placeholder="the number given to the academy" />
 
     <label class="login-lbl" for="liDob">Date of birth</label>
     <input type="date" id="liDob" autocomplete="bday" />
@@ -549,6 +549,12 @@ $('siBtn').addEventListener('click', doSignin);
 $('siDob').addEventListener('keydown', e => { if(e.key === 'Enter') doSignin(); });
 $('siPhone').addEventListener('keydown', e => { if(e.key === 'Enter') $('siDob').focus(); });
 $('signoutBtn').addEventListener('click', async () => {
+  if(batchToken){
+    if(!confirm('Sign out of this batch on this phone? You will need the WhatsApp number and date of birth to open it again.')) return;
+    dropBatchSession();
+    location.reload();
+    return;
+  }
   if(!confirm('Sign out of this class sheet on this phone? You will need the phone number and date of birth to open it again.')) return;
   await studentLogout(shareToken);
   location.reload();
@@ -676,9 +682,9 @@ function render(d){
    -----------------------------------------------------------------
    Same page, different door. /class/?b=TOKEN is a batch link: the
    token alone shows nothing but a sign-in form. The student proves
-   who they are with their email and date of birth, and the server
-   decides — on every read, not just at sign-in — whether this month
-   is paid for.
+   who they are with their WhatsApp number and date of birth, and the
+   server decides — on every read, not just at sign-in — whether their
+   access still lasts (the academy renews it in the class sheet).
 
    Nothing here decides access. If this file were rewritten by hand in
    a browser console, the server would still refuse.
@@ -708,16 +714,25 @@ const BATCH_ERRORS = {
   not_paid:          ['Not open yet', 'This month is not open for you yet. Once the academy records your payment, this link will work again.'],
   too_many_devices:  ['Already signed in elsewhere', 'This account is signed in on two devices already. Ask the academy to reset it, then try again.'],
   locked_out:        ['Too many attempts', 'Too many sign-in attempts. Please wait 30 minutes and try again.'],
-  no_match:          ['We could not match those details', 'Please check the email and date of birth given to the academy.'],
+  no_match:          ['We could not match those details', 'Please check the WhatsApp number and date of birth given to the academy.'],
   not_active:        ['Not on this batch', 'This account is not active on this batch. Please contact the academy.'],
-  missing_details:   ['Something is missing', 'Please fill in both the email and the date of birth.']
+  missing_details:   ['Something is missing', 'Please fill in both the WhatsApp number and the date of birth.'],
+  batch_ended:       ['Batch ended', 'This batch has ended. Please contact the academy.'],
+  paused:            ['Paused', 'Your place on this batch is paused at the moment. Please contact the academy.'],
+  no_access:         ['Not open yet', 'Your access to this batch has not started yet. Please contact the academy — the link opens once they renew it.'],
+  access_ended:      ['Access ended', 'Your access to this batch has ended. Please contact the academy to renew — this link opens again as soon as it is renewed.']
 };
+/* the sign-in stays on these: once the academy renews or makes it active, the same link opens */
+const BATCH_KEEP = ['access_ended', 'no_access', 'paused'];
 
 function batchFail(err, extra){
   const m = BATCH_ERRORS[err] || ['Something went wrong', 'Please try again, or contact the academy.'];
   let text = m[1];
   if(err === 'no_match' && extra && extra.attemptsLeft !== undefined){
     text += ` ${extra.attemptsLeft} attempt${extra.attemptsLeft === 1 ? '' : 's'} left.`;
+  }
+  if(err === 'access_ended' && extra && extra.until){
+    text = `Your access to this batch ended on ${fmtDate(extra.until)}. Please contact the academy to renew — this link opens again as soon as it is renewed.`;
   }
   return { title: m[0], text: text };
 }
@@ -738,6 +753,7 @@ async function loadBatch(){
     if(out.result === 'success'){
       renderBatch(out.data);
       showState('stateSheet');
+      $('signoutRow').hidden = !!(out.data && out.data.teacher);
       return;
     }
     if(out.result === 'needs_login'){
@@ -748,13 +764,14 @@ async function loadBatch(){
           : '');
       return;
     }
-    // not_paid, batch_paused, invalid_link
+    // access_ended, no_access, paused (the sign-in stays) · not_paid (older batches) · batch_paused, batch_ended, invalid_link
     const f = batchFail(out.error, out);
     if(out.error === 'not_paid'){
       dropBatchSession();
       showLogin('', f.text);
     } else {
       showError(f.title, f.text);
+      $('signoutRow').hidden = BATCH_KEEP.indexOf(out.error) < 0;
     }
   }catch(err){
     console.error(err);
@@ -763,21 +780,22 @@ async function loadBatch(){
 }
 
 async function doBatchLogin(){
-  const email = $('liEmail').value.trim();
+  const phone = $('liPhone').value.trim();
   const dob   = $('liDob').value;
   const btn   = $('liBtn');
 
-  if(!email || !dob) return showLogin('', BATCH_ERRORS.missing_details[1]);
+  if(phone.replace(/\D/g, '').length < 9 || !dob) return showLogin('', BATCH_ERRORS.missing_details[1]);
 
   btn.disabled = true;
   btn.textContent = 'Checking…';
   try{
-    const out = await batchLogin(batchToken, email, dob, deviceId());
+    const out = await mqRpc('batch_signin', { p_token: batchToken, p_phone: phone, p_dob: dob, p_device: deviceId() });
 
     if(out.result === 'success'){
       saveBatchSession(out.session);
       renderBatch(out.data);
       showState('stateSheet');
+      $('signoutRow').hidden = false;
       return;
     }
     const f = batchFail(out.error, out);
@@ -793,24 +811,41 @@ async function doBatchLogin(){
 
 $('liBtn').addEventListener('click', doBatchLogin);
 $('liDob').addEventListener('keydown', e => { if(e.key === 'Enter') doBatchLogin(); });
-$('liEmail').addEventListener('keydown', e => { if(e.key === 'Enter') $('liDob').focus(); });
+$('liPhone').addEventListener('keydown', e => { if(e.key === 'Enter') $('liDob').focus(); });
 
 /* Render a batch sheet. It reuses everything the individual sheet has —
    the calendar engine, the notice board, the subjects — and differs only
    where a batch genuinely differs: no join date, no per-student study
    material, and the batch name shown above the student's own. */
+/* "Mon · Wed · Fri · 7:00 PM · 60 min" (India time) — only a batch made in the new form has these */
+function batchWhen(d){
+  const W = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const ix = (Array.isArray(d.days) ? d.days : []).map(x => W.indexOf(x)).filter(i => i >= 0).sort((a, b) => a - b);
+  if(!ix.length) return '';
+  const days = ix.length === 7 ? 'Every day'
+    : (ix.length >= 3 && ix[ix.length - 1] - ix[0] === ix.length - 1) ? W[ix[0]] + '–' + W[ix[ix.length - 1]]
+    : ix.map(i => W[i]).join(' · ');
+  const m = /^(\d{1,2}):(\d{2})/.exec(d.classTime || '');
+  let t = '';
+  if(m){ const h = +m[1]; t = ((h % 12) || 12) + ':' + m[2] + (h >= 12 ? ' PM' : ' AM') + ' (India)'; }
+  return [days, t, d.minutes ? d.minutes + ' min' : ''].filter(Boolean).join(' · ');
+}
+
 function renderBatch(d){
   batchMode = true;
   batchShare = d.shareToken || '';
   studentNameCache = d.studentName || 'Student';
   $('studentName').innerHTML = accentLastWord(studentNameCache);
+  $('ovName').textContent = studentNameCache;
   $('headSub').textContent = d.teacher ? 'Teacher view' : (d.batchName || 'Batch class');
 
   $('ovId').textContent     = d.studentId || '—';
   $('ovCourse').textContent = d.course || '—';
-  $('ovJoin').textContent   = d.batchName || '—';
-  $('ovJoinLabel').textContent = 'Batch';
-  $('ovStatus').textContent = d.teacher ? 'Teacher' : (d.status || 'Active');
+  // A batch made in the new form carries its own timetable: days, time (India), minutes.
+  const when = batchWhen(d);
+  $('ovJoin').textContent   = when || d.batchName || '—';
+  $('ovJoinLabel').textContent = when ? 'Class time' : 'Batch';
+  $('ovStatus').textContent = d.teacher ? 'Teacher' : ((d.status || 'Active') + (d.paidUntil ? ' · till ' + fmtDate(d.paidUntil) : ''));
 
   // A visible marker, so nobody has to guess which link they are holding.
   const tm = $('teacherMark');
@@ -832,14 +867,15 @@ function renderBatch(d){
   banner.classList.remove('show', 'warn');
 
   if(d.grace){
+    const more = (left !== null && d.graceDays) ? Math.max(0, Number(d.graceDays) + Number(left)) : 0;
     banner.textContent = d.paidUntil
-      ? `Your access ran out on ${fmtDate(d.paidUntil)}. You can still join for a few days — please contact the academy.`
+      ? `Your access ended on ${fmtDate(d.paidUntil)}. You can still join ${more ? 'for ' + more + ' more day' + (more === 1 ? '' : 's') : 'for a few days'} — please contact the academy to renew.`
       : `Your fee for this month hasn't been recorded yet. You can still join for the first ${d.graceDays} day${d.graceDays === 1 ? '' : 's'} — please contact the academy.`;
     banner.classList.add('show', 'warn');
   } else if(left !== null && left <= 5){
     banner.textContent = left === 0
-      ? `Today is your last day on this batch. Please contact the academy to continue.`
-      : `${left} day${left === 1 ? '' : 's'} left on your batch, until ${fmtDate(d.paidUntil)}. Please contact the academy to continue.`;
+      ? `Today is the last day of your access. Please contact the academy to renew.`
+      : `${left} day${left === 1 ? '' : 's'} left on your access, until ${fmtDate(d.paidUntil)}. Please contact the academy to renew.`;
     banner.classList.add('show', 'warn');
   }
 
@@ -1115,20 +1151,20 @@ function sendInvite(isoDay){
   /* A batch has one link for the whole group and no per-student token, so
      a /join/ invite would carry an empty t= and land on "invalid link".
      The batch invite points at the batch link itself instead — the student
-     still signs in, and still has to be ticked as paid. */
+     still signs in, and still needs access that lasts. */
   const url = batchMode
     ? `${location.origin}${mqUrl('/class/')}?b=${encodeURIComponent(batchShare)}&d=${encodeURIComponent(isoDay)}`
     : `${location.origin}${mqUrl('/join/')}?t=${encodeURIComponent(shareToken)}&dt=${encodeURIComponent(isoDay)}`;
 
   /* A batch message goes to a whole group, so it names the batch and says
      plainly that a sign-in is still needed. Otherwise the first reply is
-     always "it asked me for my email". */
+     always "it asked me for my number". */
   const msg = batchMode
     ? `Assalamu Alaikum 🌙\n\n` +
       `*${studentNameCache}* — Quran class\n` +
       `📅 ${pretty}\n\n` +
       `Open here:\n${url}\n\n` +
-      `Sign in with the email and date of birth given to the academy.\n\n` +
+      `Sign in with the WhatsApp number and date of birth given to the academy.\n\n` +
       `_ManzilulQuran E-learning Academy_`
     : `Assalamu Alaikum 🌙\n\n` +
       `*${studentNameCache}* — Quran class\n` +
