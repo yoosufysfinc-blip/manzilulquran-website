@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/assets/classes/standalone.v1.css" />
 <link rel="stylesheet" href="/assets/classes/sm-picker.v1.css" />
 <link rel="stylesheet" href="/assets/classes/focus.v2.css" />
-<link rel="stylesheet" href="/assets/classes/batches.v1.css" />
+<link rel="stylesheet" href="/assets/classes/batches.v2.css" />
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i class="amb-gold"></i><i class="amb-jade"></i></div>
@@ -1962,10 +1962,10 @@ function liveEntries(){
     if(String(b.status || "Active") !== "Active") return;
     entries.push({
       id: b.batchId,
-      name: b.name,
-      sub: [b.batchId, b.course, b.students + " students"].filter(Boolean).join(" · "),
+      name: b.batchId,                                   /* the Batch ID is the batch's main label; names repeat */
+      sub: [b.name, b.course, b.students + " students"].filter(Boolean).join(" · "),
       kind: "batch",
-      classTime: b.classTime || "",
+      classTime: b.classTime || b.time || "",
       calendars: Array.isArray(b.calendars) ? b.calendars : (batchCals[b.batchId] || [])
     });
   });
@@ -1979,6 +1979,11 @@ function liveEntries(){
 async function ensureBatchCalendars(){
   const need = batches.filter(b => !Array.isArray(b.calendars) && !batchCals[b.batchId] && String(b.status || "Active") === "Active");
   if(!need.length) return;
+  /* every active batch's calendars in one call (new batches build theirs from days, time and the Meet link) */
+  try{
+    const all = await mqAdminFn("batch_cals", {});
+    if(all && all.result === "success" && all.cals){ Object.keys(all.cals).forEach(id => { batchCals[id] = all.cals[id] || []; }); return; }
+  }catch(e){ console.error(e); }
   await Promise.all(need.map(async b => {
     try{
       const d = await fetchClassAdmin(b.batchId);
@@ -3164,7 +3169,7 @@ function toDateInput(v){
   return d.toISOString().slice(0,10);
 }
 </script>
-<script src="/assets/classes/chat.v3.js"></script>
+<script src="/assets/classes/chat.v4.js"></script>
 <script src="/assets/classes/teachers-admin.v16.js"></script>
 <script src="/assets/classes/calsync.v1.js"></script>
 <script src="/assets/classes/newclass.v7.js"></script>
@@ -3172,8 +3177,8 @@ function toDateInput(v){
 <script src="/assets/classes/motion.v1.js"></script>
 <script src="/assets/classes/standalone.v1.js"></script>
 <script src="/assets/classes/focus.v1.js"></script>
-<script src="/assets/classes/batches.v1.js"></script>
-<script src="/assets/classes/chat-admin.v1.js"></script>
+<script src="/assets/classes/batches.v2.js"></script>
+<script src="/assets/classes/chat-admin.v2.js"></script>
 <script src="/assets/classes/demoseed.v1.js"></script>
 </body>
 </html>
