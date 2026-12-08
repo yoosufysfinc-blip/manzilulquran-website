@@ -1,0 +1,91 @@
+/* =================================================================
+   ░░  ManzilulQuran — CHAT TAB ON THE STUDENT'S PAGE  v4  ░░
+   -----------------------------------------------------------------
+   v4: the WhatsApp-style chat (chat.v3.js / MQChat3), for both doors:
+     ?t=TOKEN  each student's class sheet — one chat per class the office
+               switched chat on for (student + teacher + the office)
+     ?b=TOKEN  a batch student — the batch group, once the admin turns it on
+   The Chat tab lists the chats; one tap opens it full screen. With a single
+   chat, the tab opens it straight away. A dot shows unread messages.
+   The class link (or the batch sign-in) is the door, as for the page itself.
+   Server: clsdemo_chat_s / clsdemo_chat_b (clsdemo-chat-v2.sql).
+   Needs api.v8.js and chat.v3.js; the page needs #tabChat, #tabChatDot, #panel-chat.
+   PUBLISHED FILES ARE IMMUTABLE. Create chat-student.v5.js to change this.
+   ================================================================= */
+(function () {
+  "use strict";
+  if (!window.MQChat3) return;
+  var q = new URLSearchParams(location.search);
+  var TOK = (q.get("t") || "").trim(), BTOK = (q.get("b") || "").trim();
+  if (q.get("tb") || (!TOK && !BTOK)) return;
+  if (TOK && BTOK) BTOK = "";
+  var tab = document.getElementById("tabChat"), dot = document.getElementById("tabChatDot"), panel = document.getElementById("panel-chat");
+  if (!tab || !panel) return;
+  var started = false;
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function isOpen() { return panel.classList.contains("show"); }
+  function onItems() { return MQChat3.items().filter(function (it) { return it.on; }); }
+  function hue(s) { var h = 0; s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  function ini(n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
+  function when(t) {
+    if (!t) return "";
+    var d = new Date(t), now = new Date();
+    if (d.toDateString() === now.toDateString()) { var h = d.getHours(); return (h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + " " + (h >= 12 ? "PM" : "AM"); }
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  }
+  function line(lm) {
+    if (!lm) return "";
+    if (lm.x) return "🚫 This message was deleted";
+    var k = { image: "📷 Photo", video: "🎥 Video", voice: "🎤 Voice message", audio: "🎵 Audio", pdf: "📄 Document", doc: "📄 Document", invite: "📅 Class invite" }[lm.k];
+    var who = lm.s === "a" ? "Admin: " : BTOK && lm.n ? lm.n.split(" ")[0] + ": " : "";
+    return who + (k ? k + (lm.b && lm.k !== "voice" ? " " + lm.b : "") : lm.b || "");
+  }
+  function paint(total) {
+    var items = onItems();
+    tab.hidden = !items.length;
+    if (dot) dot.hidden = !total || isOpen();
+    if (!items.length) { panel.innerHTML = ""; return; }
+    panel.innerHTML = '<div class="mqs3"><div class="mqs3-head"><small>' + (BTOK ? "Your batch group" : "Chat with your teacher") + "</small><b>" + (BTOK ? "Group chat" : "Chats") + "</b></div>" +
+      items.map(function (it) {
+        return '<button type="button" class="mq3-item' + (it.u ? " unread" : "") + '" data-c="' + esc(it.c) + '">' +
+          '<span class="mq3-av" style="--h:' + hue(it.ti) + '">' + esc(ini(it.ti)) + "</span>" +
+          '<span class="mq3-mid"><b>' + esc(it.ti) + "</b><small>" + esc(line(it.lm) || it.su || "") + "</small></span>" +
+          '<span class="mq3-end"><time>' + esc(when(it.lm && it.lm.t)) + "</time>" + (it.u ? '<span class="mq3-badge">' + it.u + "</span>" : "") + "</span></button>";
+      }).join("") +
+      '<p class="mqs3-note">Only you, ' + (BTOK ? "your batch, the teacher" : "your teacher") + " and the academy office can see this chat. Messages and files are kept for 30 days.</p></div>";
+  }
+  function start() {
+    if (started) return;
+    started = true;
+    MQChat3.init({
+      role: "s", title: BTOK ? "Batch chat" : "Chats",
+      ns: "clsdemo_|" + (TOK ? "s|" + TOK : "b|" + BTOK),
+      myName: (typeof studentNameCache === "string" && studentNameCache !== "Student") ? studentNameCache : "",
+      call: function (b) {
+        return TOK
+          ? mqTeacherRpc("chat_s", { p_token: TOK, p_session: typeof studentSession === "function" ? studentSession(TOK) : "", p: b })
+          : mqTeacherRpc("chat_b", { p_token: BTOK, p_session: typeof batchSession === "function" ? batchSession() : "", p: b });
+      },
+      join: TOK ? function (meta) {
+        location.href = (typeof mqUrl === "function" ? mqUrl("/join/") : "/join/") + "?t=" + encodeURIComponent(TOK) + "&dt=" + encodeURIComponent(meta.date || "");
+      } : null,
+      onUnread: paint
+    });
+  }
+  tab.addEventListener("click", function () {
+    setTimeout(function () {
+      if (dot) dot.hidden = true;
+      var items = onItems();
+      if (items.length === 1) MQChat3.openId(items[0].c);
+    }, 0);
+  });
+  panel.addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) MQChat3.openId(b.dataset.c); });
+  if (BTOK) {
+    var orig = window.renderBatch;
+    if (typeof orig === "function") {
+      window.renderBatch = function (d) { var r = orig.apply(this, arguments); if (d && !d.teacher) start(); return r; };
+    }
+    try { if (typeof batchMode !== "undefined" && batchMode) start(); } catch (e) {}
+  } else start();
+  window.addEventListener("mq:signedin", function () { if (started) MQChat3.refresh(); else if (TOK) start(); });
+})();
