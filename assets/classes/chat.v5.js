@@ -1,0 +1,1302 @@
+/* =====================================================================
+   chat.v5.js — WhatsApp-style chat for the class sheets (MQChat3)
+   v5 (2026-12-09): every chat shows who wrote each message by the name the academy registered (admin = "Admin");
+   the admin is never listed among the members (server, clsdemo-phase-b.sql); a CLASS INVITE card can go into a
+   batch chat too (teacher/admin) — on the student's batch page its Join opens that day in the batch calendar.
+   v4 (2026-12-09): a batch's chat settings (on/off, students can send) live only in that batch
+   (Batch sheet → Chat). Here the admin sees them and gets "Open batch" (init option openBatch(ref));
+   the Chats list is the place to watch every chat together and reply.
+   Server: clsdemo-chat-v2.sql (clsdemo_chat_a / _t / _s / _b). Styles: chat.v3.css.
+
+   One module for the admin, teacher and student pages:
+     MQChat3.init({ role: 'a'|'t'|'s', call: body => Promise<reply>, ns, join, onUnread, me })
+     MQChat3.openInbox()                 full-screen list (admin: Batches | Students)
+     MQChat3.open(kind, ref)             one chat, by class (plan) id or Batch ID
+     MQChat3.mount(el, { kind, ref })    a chat inside a page area (teacher's student sheet)
+     MQChat3.sendInvite(kind, ref, meta) class invite card (teacher/admin)
+     MQChat3.has(kind, ref) / unread(kind, ref) / total() / refresh() / close()
+
+   Speed:
+     - realtime (Supabase broadcast) tells the page when to look; nothing polls
+       while it is connected. Without it: inbox every 30 s, open chat every 8 s.
+     - the inbox is one call; an open chat asks only for messages after the last one;
+       what was seen before shows at once from the device (IndexedDB).
+     - a message shows the moment Send is pressed (clock → ✓ → ✓✓ → blue).
+     - files go straight to R2 with a link signed by the server for that one file;
+       download links come with the messages.
+     - typing and online are realtime signals only (no database writes).
+   Published files are immutable; make chat.v4.js to change this one.
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (window.MQChat3) return;
+
+  var SBJS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
+  var MB = { image: 10, video: 25, voice: 10, audio: 20, pdf: 20, doc: 20 };
+  var VIDEO_SEC = 60, VOICE_SEC = 300, PAGE = 40;
+  var DOCS = {
+    "application/pdf": "pdf", "application/msword": "doc", "text/plain": "doc", "application/rtf": "doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "doc",
+    "application/vnd.ms-excel": "doc", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "doc",
+    "application/vnd.ms-powerpoint": "doc", "application/vnd.openxmlformats-officedocument.presentationml.presentation": "doc",
+    "application/vnd.oasis.opendocument.text": "doc"
+  };
+  var AUDIO = ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/ogg", "audio/wav", "audio/x-wav", "audio/webm", "audio/flac"];
+  var VIDEO = ["video/mp4", "video/webm", "video/quicktime", "video/3gpp"];
+  var IMAGE = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  var EMOJI = "😀 😁 😂 🤣 😊 😍 🥰 😘 🙂 😉 😇 🤗 🤔 😐 😴 😢 😭 😮 😅 🙏 👍 👎 👏 🙌 💪 🤝 ✌️ 👌 ❤️ 💚 💙 🌙 ⭐ ✨ 🔥 🎉 📚 📖 ✍️ 🕌 🕋 📿 ⏰ 📅 ✅ ❌ ❓ ❗ 💯 👋 🌹 🌸 🍃 ☀️ 🤲 ☝️ 😌 🥲 😎 🤩".split(" ");
+
+  var ERR = {
+    cannot_send: "You can't send messages here right now", files_off: "Files are not switched on yet",
+    file_type: "This file type can't be sent", file_size: "This file is too big", video_long: "Videos can be up to 60 seconds",
+    slow_down: "Too many files at once. Try again in a few minutes", no_chat: "This chat is not available",
+    login: "Please sign in again", signed_out: "Please sign in again", cannot_delete: "This message can't be deleted now",
+    no_file: "The file was not uploaded", bad_invite: "The invite is missing its date", offline: "No connection"
+  };
+
+  /* ---------------- small helpers ---------------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function linkify(s) {
+    return esc(s).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>"; }).replace(/\n/g, "<br>");
+  }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function hm(t) { var d = new Date(t), h = d.getHours(), ap = h >= 12 ? "PM" : "AM"; return (h % 12 || 12) + ":" + pad(d.getMinutes()) + " " + ap; }
+  function dkey(t) { var d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dayLabel(t) {
+    var now = new Date(), k = dkey(t), y = new Date(now); y.setDate(y.getDate() - 1);
+    if (k === dkey(now)) return "Today";
+    if (k === dkey(y)) return "Yesterday";
+    var d = new Date(t);
+    if ((now - d) / 864e5 < 6) return d.toLocaleDateString("en-IN", { weekday: "long" });
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  }
+  function listTime(t) {
+    if (!t) return "";
+    var now = new Date(), k = dkey(t), y = new Date(now); y.setDate(y.getDate() - 1);
+    if (k === dkey(now)) return hm(t);
+    if (k === dkey(y)) return "Yesterday";
+    var d = new Date(t);
+    if ((now - d) / 864e5 < 6) return d.toLocaleDateString("en-IN", { weekday: "short" });
+    return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2);
+  }
+  function seenText(t) {
+    if (!t) return "";
+    var k = dkey(t), now = new Date(), y = new Date(now); y.setDate(y.getDate() - 1);
+    if (Date.now() - t < 120000) return "online recently";
+    if (k === dkey(now)) return "last seen today at " + hm(t);
+    if (k === dkey(y)) return "last seen yesterday at " + hm(t);
+    return "last seen " + new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  }
+  function fsize(b) { return b < 1024 ? b + " B" : b < 1048576 ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(1) + " MB"; }
+  function mmss(ms) { var s = Math.max(0, Math.round((ms || 0) / 1000)); return Math.floor(s / 60) + ":" + pad(s % 60); }
+  function hue(s) { var h = 0; s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  function initials(n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
+  function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function debounce(fn, ms) { var t = 0; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+  function bigEmoji(s) { s = String(s || "").trim(); return s.length <= 12 && /^(\p{Extended_Pictographic}|️|‍|\s)+$/u.test(s); }
+  function $(sel, el) { return (el || document).querySelector(sel); }
+
+  var ICON = {
+    back: '<path d="M15 5l-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+    more: '<circle cx="12" cy="5.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="18.5" r="1.4"/>',
+    send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
+    clip: '<path d="M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.3 3.3 0 014.7 4.7L9.7 17.2a1.6 1.6 0 01-2.3-2.3L15 7.3"/>',
+    emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.2 4.2 0 007 0"/><circle cx="9.3" cy="10" r=".9"/><circle cx="14.7" cy="10" r=".9"/>',
+    cam: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', img: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3.5 3.5L16 14l3.5 3.5"/>',
+    doc: '<path d="M6.5 3.5h7l4.5 4.5v12.5h-11.5z"/><path d="M13.5 3.5V8H18"/>', music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', pause: '<path d="M8 5.5h3v13H8zM13.5 5.5h3v13h-3z" fill="currentColor"/>',
+    reply: '<path d="M10 7L5 12l5 5"/><path d="M5.5 12H14a5 5 0 015 5v1"/>', copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V5.5a1 1 0 00-1-1h-9a1 1 0 00-1 1v9a1 1 0 001 1h3"/>',
+    trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>',
+    down: '<path d="M6 9.5l6 6 6-6"/>', users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0111 0"/><circle cx="16.8" cy="9.5" r="2.5"/><path d="M15.5 14.4A4.6 4.6 0 0121 19"/>',
+    lock: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 017 0v3"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>',
+    video: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/>', alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>', shield: '<path d="M12 3.5l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9v-5z"/>', retry: '<path d="M19 12a7 7 0 11-2.1-5M19 4.5V9h-4.5"/>'
+  };
+  function ic(n, cls) { return '<svg class="mq3-i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + "</svg>"; }
+  var TICK = {
+    wait: '<svg class="mq3-tk wait" viewBox="0 0 16 16" aria-label="Sending"><circle cx="8" cy="8" r="5.6"/><path d="M8 5v3.3l2 1.3"/></svg>',
+    fail: '<svg class="mq3-tk fail" viewBox="0 0 16 16" aria-label="Not sent"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.6v4.2M8 11v.3"/></svg>',
+    sent: '<svg class="mq3-tk" viewBox="0 0 18 12" aria-label="Sent"><path d="M2.5 6.5l3.2 3L13 2.5"/></svg>',
+    dlv: '<svg class="mq3-tk" viewBox="0 0 18 12" aria-label="Delivered"><path d="M1.5 6.5l3.2 3L11.8 2.5M7.6 9.2l.3.3L15.2 2.5"/></svg>',
+    read: '<svg class="mq3-tk read" viewBox="0 0 18 12" aria-label="Read"><path d="M1.5 6.5l3.2 3L11.8 2.5M7.6 9.2l.3.3L15.2 2.5"/></svg>'
+  };
+
+  /* ---------------- state ---------------- */
+  var S = {
+    o: null, role: "", me: "", files: false, ready: false,
+    items: [], byId: new Map(), byRef: new Map(),
+    conv: new Map(), views: new Set(), overlay: null,
+    rt: { client: null, chans: new Map(), started: false, admin: "" },
+    inboxBusy: null, inboxAgain: false, lastInbox: 0, tmp: 0, audio: null, playing: null, speed: 1,
+    sound: null, toastT: 0, prevLast: new Map(), firstInbox: true, title: document.title
+  };
+
+  /* ---------------- device cache (IndexedDB) ---------------- */
+  var DB = {
+    p: null,
+    db: function () {
+      if (this.p) return this.p;
+      this.p = new Promise(function (ok) {
+        try {
+          var r = indexedDB.open("mqchat3", 1);
+          r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+          r.onsuccess = function () { ok(r.result); };
+          r.onerror = function () { ok(null); };
+        } catch (e) { ok(null); }
+      });
+      return this.p;
+    },
+    get: function (k) {
+      return this.db().then(function (db) {
+        if (!db) return null;
+        return new Promise(function (ok) { try { var q = db.transaction("kv").objectStore("kv").get(S.o.ns + "|" + k); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; } catch (e) { ok(null); } });
+      });
+    },
+    set: function (k, v) {
+      this.db().then(function (db) { if (!db) return; try { db.transaction("kv", "readwrite").objectStore("kv").put(v, S.o.ns + "|" + k); } catch (e) {} });
+    }
+  };
+  var saveSoon = new Map();
+  function saveConv(c) {
+    clearTimeout(saveSoon.get(c.id));
+    saveSoon.set(c.id, setTimeout(function () {
+      var keep = c.msgs.filter(function (m) { return m.id > 0; }).slice(-60);
+      DB.set("c:" + c.id, { msgs: keep, rc: c.rc, seen: c.seen, more: c.more || keep.length >= 60 });
+    }, 900));
+  }
+
+  /* ---------------- talking to the server ---------------- */
+  function call(body) {
+    return Promise.resolve().then(function () { return S.o.call(body); })
+      .then(function (r) { return r || { result: "error", error: "offline" }; }, function () { return { result: "error", error: "offline" }; });
+  }
+  function conv(id) {
+    var c = S.conv.get(id);
+    if (!c) { c = { id: id, msgs: [], rc: {}, seen: {}, more: false, loaded: false, busy: false, again: false, typing: new Map(), online: new Set(), lastFetch: 0, readSent: 0 }; S.conv.set(id, c); }
+    return c;
+  }
+  function itemOf(id) { return S.byId.get(id) || null; }
+  function canSend(it) { return !!(it && it.cs); }
+
+  function loadInbox() {
+    if (S.inboxBusy) { S.inboxAgain = true; return S.inboxBusy; }
+    S.inboxBusy = call({ action: "inbox" }).then(function (r) {
+      S.lastInbox = Date.now();
+      if (r.result === "success") { applyInbox(r); DB.set("inbox", { items: r.items, me: r.me, files: r.files, art: r.art || "" }); }
+      else if (r.error === "login" || r.error === "signed_out") paintAll();
+    }).then(function () {
+      S.inboxBusy = null;
+      if (S.inboxAgain) { S.inboxAgain = false; loadInbox(); }
+    });
+    return S.inboxBusy;
+  }
+  var inboxSoon = debounce(loadInbox, 300);
+
+  function applyInbox(r, fromCache) {
+    S.me = r.me || S.me; S.files = !!r.files; if (r.art) S.rt.admin = r.art;
+    var old = S.prevLast, fresh = new Map();
+    S.items = (r.items || []).slice();
+    S.byId = new Map(); S.byRef = new Map();
+    S.items.forEach(function (it) {
+      S.byId.set(it.c, it); S.byRef.set(it.k + ":" + it.ref, it);
+      var c = S.conv.get(it.c);
+      if (c && isOnScreen(it.c)) it.u = 0;
+      fresh.set(it.c, it.lm ? it.lm.id : 0);
+      if (!fromCache && !S.firstInbox && it.lm && it.lm.s !== S.me && it.lm.id > (old.get(it.c) || 0) && !isOnScreen(it.c) && !it.lm.x) newMsgAlert(it);
+    });
+    if (!fromCache) { S.prevLast = fresh; S.firstInbox = false; }
+    S.ready = true;
+    syncTopics();
+    paintAll();
+    notifyUnread();
+  }
+
+  function notifyUnread() {
+    var total = 0, map = {};
+    S.items.forEach(function (it) { if (it.on || S.role === "a") { total += it.u || 0; map[it.k + ":" + it.ref] = it.u || 0; } });
+    if (typeof S.o.onUnread === "function") { try { S.o.onUnread(total, map); } catch (e) {} }
+    document.querySelectorAll("[data-mq3-badge]").forEach(function (b) { b.textContent = total > 99 ? "99+" : String(total); b.hidden = !total; });
+    var base = document.title.replace(/^\(\d+\+?\)\s*/, "");
+    document.title = total && document.hidden ? "(" + total + ") " + base : base;
+  }
+
+  function isOnScreen(id) {
+    if (document.hidden) return false;
+    var on = false;
+    S.views.forEach(function (v) { if (v.id === id && v.visible()) on = true; });
+    return on;
+  }
+
+  /* ---------------- one chat: fetch, merge ---------------- */
+  function maxId(c) { var m = 0; c.msgs.forEach(function (x) { if (x.id > m) m = x.id; }); return m; }
+  function minId(c) { for (var i = 0; i < c.msgs.length; i++) if (c.msgs[i].id > 0) return c.msgs[i].id; return 0; }
+  function sortMsgs(c) {
+    c.msgs.sort(function (a, b) { var ai = a.id > 0 ? a.id : 1e15 + a.t, bi = b.id > 0 ? b.id : 1e15 + b.t; return ai - bi; });
+  }
+  function merge(c, list) {
+    var at = new Map(); c.msgs.forEach(function (m, i) { if (m.id > 0) at.set(m.id, i); });
+    var added = 0;
+    (list || []).forEach(function (m) {
+      if (at.has(m.id)) { var old = c.msgs[at.get(m.id)]; if (old.f && m.f && !m.f.u) m.f.u = old.f.u; c.msgs[at.get(m.id)] = m; }
+      else {
+        var li = m.s === S.me ? c.msgs.findIndex(function (x) { return x.id < 0 && x.cid && x.cid === m.cid; }) : -1;
+        if (li >= 0) c.msgs[li] = m; else { c.msgs.push(m); added++; }
+      }
+    });
+    sortMsgs(c);
+    return added;
+  }
+  function applyFetch(c, r) {
+    if (r.rc) c.rc = r.rc;
+    if (r.seen) c.seen = r.seen;
+    if (r.convo) {
+      var it = itemOf(c.id);
+      if (it) { it.cs = r.convo.cs; it.on = r.convo.on; it.as = r.convo.as; }
+    }
+    if (typeof r.files === "boolean") S.files = r.files;
+  }
+  function fetchFirst(id) {
+    var c = conv(id);
+    if (c.busy) { c.again = true; return Promise.resolve(); }
+    c.busy = true;
+    return call({ action: "fetch", c: id, limit: PAGE, read: isOnScreen(id) }).then(function (r) {
+      c.busy = false; c.lastFetch = Date.now();
+      if (r.result !== "success") { paintConv(id, "error", r.error); return; }
+      var pend = c.msgs.filter(function (m) { return m.id < 0; });
+      c.msgs = []; merge(c, r.msgs); c.msgs = c.msgs.concat(pend);
+      c.more = !!r.more; c.loaded = true; applyFetch(c, r);
+      if (isOnScreen(id)) { c.readSent = maxId(c); clearUnread(id); }
+      paintConv(id, "all"); saveConv(c);
+      if (c.again) { c.again = false; fetchNew(id); }
+    });
+  }
+  function fetchNew(id) {
+    var c = conv(id);
+    if (!c.loaded) return fetchFirst(id);
+    if (c.busy) { c.again = true; return Promise.resolve(); }
+    c.busy = true;
+    return call({ action: "fetch", c: id, after: maxId(c) || 0, read: isOnScreen(id) }).then(function (r) {
+      c.busy = false; c.lastFetch = Date.now();
+      if (r.result !== "success") return;
+      var n = merge(c, r.msgs); applyFetch(c, r);
+      if (isOnScreen(id)) { c.readSent = Math.max(c.readSent, maxId(c)); clearUnread(id); }
+      paintConv(id, n ? "new" : "ticks"); if (n) saveConv(c);
+      if (c.again) { c.again = false; fetchNew(id); }
+    });
+  }
+  function fetchOlder(id) {
+    var c = conv(id);
+    if (!c.more || c.olderBusy || !c.loaded) return Promise.resolve(false);
+    c.olderBusy = true;
+    return call({ action: "fetch", c: id, before: minId(c), limit: PAGE }).then(function (r) {
+      c.olderBusy = false;
+      if (r.result !== "success") return false;
+      merge(c, r.msgs); c.more = !!r.more;
+      paintConv(id, "older");
+      return true;
+    });
+  }
+  function clearUnread(id) {
+    var it = itemOf(id); if (!it || !it.u) return;
+    it.u = 0; paintLists(); notifyUnread();
+  }
+  // mark read when new messages arrive on screen (fetch with read:true already does it; this covers live appends)
+  var readSoon = debounce(function () {
+    S.views.forEach(function (v) {
+      if (!v.id || !v.visible() || document.hidden) return;
+      var c = conv(v.id), top = maxId(c);
+      if (top > c.readSent) { c.readSent = top; call({ action: "read", c: v.id, id: top }); clearUnread(v.id); }
+    });
+  }, 700);
+
+  /* ---------------- sending ---------------- */
+  function localMsg(id, fields) {
+    var m = Object.assign({ id: -(++S.tmp), cid: rid(), s: S.me, n: "", t: Date.now(), st: "wait" }, fields);
+    var c = conv(id); c.msgs.push(m); paintConv(id, "mine");
+    return m;
+  }
+  function deliver(id, m) {
+    m.st = "wait"; paintMsg(id, m);
+    var body = { action: "send", c: id, cid: m.cid };
+    if (m.k === "text") body.b = m.b;
+    if (m.k === "invite") { body.k = "invite"; body.meta = m.meta; }
+    if (m.fid) { body.f = m.fid; body.b = m.b || ""; }
+    if (m.r) body.r = m.r;
+    return call(body).then(function (r) {
+      var c = conv(id);
+      if (r.result === "success" && r.m) {
+        var i = c.msgs.indexOf(m);
+        if (m.local && r.m.f) r.m.f.local = m.local;
+        if (i >= 0) c.msgs[i] = r.m; else merge(c, [r.m]);
+        sortMsgs(c); paintConv(id, "all-keep"); saveConv(c); bumpItem(id, r.m);
+        return true;
+      }
+      m.st = "fail"; m.err = r.error; paintMsg(id, m);
+      if (r.error && r.error !== "offline") toast(ERR[r.error] || "Could not send");
+      return false;
+    });
+  }
+  function bumpItem(id, m) {
+    var it = itemOf(id); if (!it) return;
+    it.lm = { id: m.id, s: m.s, n: m.n, k: m.k, b: String(m.b || "").slice(0, 90), t: m.t, x: false };
+    S.items.sort(function (a, b) { return ((b.lm && b.lm.id) || 0) - ((a.lm && a.lm.id) || 0); });
+    S.prevLast.set(id, m.id);
+    paintLists();
+  }
+  function sendText(id, text, reply) {
+    text = String(text || "").replace(/\s+$/, "");
+    if (!text.trim()) return;
+    var m = localMsg(id, { k: "text", b: text, r: reply ? reply.id : null, q: reply ? quoteOf(reply) : null });
+    deliver(id, m);
+  }
+  function quoteOf(m) { return { id: m.id, s: m.s, n: m.n, k: m.k, b: String(m.b || "").slice(0, 140) }; }
+  window.addEventListener("online", function () {
+    S.conv.forEach(function (c) { c.msgs.forEach(function (m) { if (m.id < 0 && m.st === "fail" && m.err === "offline" && !m.fileFail) deliver(c.id, m); }); });
+    loadInbox();
+  });
+
+  /* ---------------- files ---------------- */
+  function kindOf(file) {
+    var t = String(file.type || "").toLowerCase();
+    if (IMAGE.indexOf(t) >= 0) return "image";
+    if (VIDEO.indexOf(t) >= 0) return "video";
+    if (AUDIO.indexOf(t) >= 0) return "audio";
+    if (DOCS[t]) return DOCS[t];
+    var ext = String(file.name || "").split(".").pop().toLowerCase();
+    var byExt = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", txt: "text/plain",
+      xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ppt: "application/vnd.ms-powerpoint",
+      pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", m4a: "audio/mp4", mp3: "audio/mpeg", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", mp4: "video/mp4", mov: "video/quicktime" };
+    if (byExt[ext]) { file._mime = byExt[ext]; return kindOf({ type: byExt[ext] }); }
+    return "";
+  }
+  function canvasBlob(cv, type, q) { return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, type, q); }); }
+  function loadImg(file) {
+    return new Promise(function (ok, bad) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { ok(im); }; im.onerror = bad; im.src = u; });
+  }
+  function shrinkImage(file) {
+    var src;
+    var get = (window.createImageBitmap ? createImageBitmap(file, { imageOrientation: "from-image" }) : Promise.reject()).catch(function () { return loadImg(file); });
+    return get.then(function (b) {
+      src = b;
+      var W = b.width || b.naturalWidth, H = b.height || b.naturalHeight, sc = Math.min(1, 1600 / Math.max(W, H));
+      var w = Math.round(W * sc), h = Math.round(H * sc), cv = document.createElement("canvas");
+      cv.width = w; cv.height = h; cv.getContext("2d").drawImage(b, 0, 0, w, h);
+      var t = document.createElement("canvas"), ts = 28 / Math.max(w, h); t.width = Math.max(1, Math.round(w * ts)); t.height = Math.max(1, Math.round(h * ts));
+      t.getContext("2d").drawImage(cv, 0, 0, t.width, t.height);
+      var th = t.toDataURL("image/jpeg", 0.5);
+      if (file.type === "image/gif") return { blob: file, mime: "image/gif", w: w, h: h, th: th };
+      return canvasBlob(cv, "image/jpeg", 0.82).then(function (bl) {
+        var keep = bl && (bl.size < file.size || IMAGE.indexOf(file.type) < 0) ? bl : file;
+        return { blob: keep, mime: keep === file ? file.type : "image/jpeg", w: w, h: h, th: th };
+      });
+    }).finally(function () { try { if (src && src.close) src.close(); } catch (e) {} });
+  }
+  function videoInfo(file) {
+    return new Promise(function (ok, bad) {
+      var v = document.createElement("video"), u = URL.createObjectURL(file), done = false;
+      v.preload = "metadata"; v.muted = true; v.playsInline = true; v.src = u;
+      var fail = setTimeout(function () { if (!done) { done = true; ok({ dur: 0, w: 0, h: 0, th: "" }); } }, 6000);
+      v.onloadedmetadata = function () { v.currentTime = Math.min(0.4, (v.duration || 1) / 2); };
+      v.onseeked = function () {
+        if (done) return; done = true; clearTimeout(fail);
+        var w = v.videoWidth, h = v.videoHeight, cv = document.createElement("canvas"), s = 220 / Math.max(w || 1, h || 1);
+        cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
+        try { cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height); } catch (e) {}
+        var th = ""; try { th = cv.toDataURL("image/jpeg", 0.6); } catch (e) {}
+        if (th.length > 11500) th = "";
+        ok({ dur: Math.round((v.duration || 0) * 1000), w: w, h: h, th: th });
+      };
+      v.onerror = function () { if (!done) { done = true; clearTimeout(fail); bad(new Error("video")); } };
+    });
+  }
+  function put(m, url, blob, mime) {
+    return new Promise(function (ok, bad) {
+      var x = new XMLHttpRequest(); m.xhr = x;
+      x.open("PUT", url); x.setRequestHeader("Content-Type", mime);
+      x.upload.onprogress = function (e) { if (e.lengthComputable) { m.p = e.loaded / e.total; progress(m); } };
+      x.onload = function () { m.xhr = null; x.status >= 200 && x.status < 300 ? ok() : bad(new Error("HTTP " + x.status)); };
+      x.onerror = function () { m.xhr = null; bad(new Error("offline")); };
+      x.onabort = function () { m.xhr = null; bad(new Error("abort")); };
+      x.send(blob);
+    });
+  }
+  function progress(m) {
+    document.querySelectorAll('.mq3-row[data-id="' + m.id + '"] .mq3-ring').forEach(function (r) { r.style.setProperty("--p", Math.round((m.p || 0) * 100)); });
+  }
+  // prepare → local bubble at once → upload link → straight to R2 → send
+  function sendFile(id, file, caption, reply, preset) {
+    var kind = preset && preset.kind || kindOf(file);
+    var mime = preset && preset.mime || file._mime || String(file.type || "").split(";")[0].toLowerCase();
+    if (!kind) { toast(ERR.file_type); return; }
+    if (file.size > MB[kind] * 1048576 && kind !== "image") { toast("This file is too big (max " + MB[kind] + " MB)"); return; }
+    var local = URL.createObjectURL(file);
+    var m = localMsg(id, { k: kind, b: caption || "", st: "up", p: 0, r: reply ? reply.id : null, q: reply ? quoteOf(reply) : null,
+      f: { k: kind, m: mime, z: file.size, nm: file.name || "", meta: preset && preset.meta || {}, local: local } });
+    var prep = kind === "image" ? shrinkImage(file) : kind === "video" ? videoInfo(file).then(function (v) { return { blob: file, mime: mime, w: v.w, h: v.h, dur: v.dur, th: v.th }; })
+      : Promise.resolve({ blob: file, mime: mime });
+    prep.then(function (pp) {
+      if (m.cancel) throw new Error("abort");
+      if (kind === "video" && pp.dur > VIDEO_SEC * 1000 + 900) { throw new Error("video_long"); }
+      if (pp.blob.size > MB[kind] * 1048576) throw new Error("file_size");
+      var meta = Object.assign({}, m.f.meta, pp.w ? { w: pp.w, h: pp.h } : {}, pp.dur ? { dur: pp.dur } : {}, pp.th ? { th: pp.th } : {});
+      m.f.meta = meta; m.f.m = pp.mime; m.f.z = pp.blob.size; paintMsg(id, m);
+      return call({ action: "upload", c: id, kind: kind, mime: pp.mime, size: pp.blob.size, name: file.name || "", meta: meta }).then(function (r) {
+        if (r.result !== "success") throw new Error(r.error || "offline");
+        m.fid = r.f;
+        return put(m, r.url, pp.blob, (r.h && r.h["Content-Type"]) || pp.mime);
+      });
+    }).then(function () {
+      m.st = "wait"; m.local = local; paintMsg(id, m);
+      return deliver(id, m);
+    }).catch(function (e) {
+      var why = e && e.message;
+      if (why === "abort") { removeLocal(id, m); return; }
+      m.st = "fail"; m.fileFail = true; m.retry = function () { removeLocal(id, m); sendFile(id, file, caption, reply, preset); };
+      paintMsg(id, m);
+      toast(ERR[why] || (why === "file_size" ? "This file is too big (max " + MB[kind] + " MB)" : "Upload failed. Tap to retry"));
+    });
+  }
+  function removeLocal(id, m) {
+    var c = conv(id), i = c.msgs.indexOf(m);
+    if (i >= 0) c.msgs.splice(i, 1);
+    paintConv(id, "all-keep");
+  }
+
+  /* ---------------- voice notes ---------------- */
+  function pickMime() {
+    var opts = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"];
+    for (var i = 0; i < opts.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(opts[i])) return opts[i];
+    return "";
+  }
+  function Recorder(onTick) {
+    var R = { on: false, t0: 0, chunks: [], wave: [] };
+    R.start = function () {
+      if (!navigator.mediaDevices || !window.MediaRecorder) return Promise.reject(new Error("unsupported"));
+      return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 } }).then(function (st) {
+        R.stream = st;
+        var mt = pickMime(), isAac = /mp4/.test(mt);
+        R.rec = new MediaRecorder(st, mt ? { mimeType: mt, audioBitsPerSecond: isAac ? 64000 : 48000 } : { audioBitsPerSecond: 48000 });
+        R.rec.ondataavailable = function (e) { if (e.data && e.data.size) R.chunks.push(e.data); };
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext; R.ac = new AC();
+          var an = R.ac.createAnalyser(); an.fftSize = 1024; R.ac.createMediaStreamSource(st).connect(an);
+          var buf = new Uint8Array(an.fftSize);
+          R.iv = setInterval(function () {
+            an.getByteTimeDomainData(buf); var s = 0;
+            for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; s += v * v; }
+            R.wave.push(Math.min(1, Math.sqrt(s / buf.length) * 3.2));
+          }, 80);
+        } catch (e) {}
+        R.rec.start(250); R.on = true; R.t0 = Date.now();
+        R.tk = setInterval(function () { var ms = Date.now() - R.t0; onTick(ms, R.wave); if (ms >= VOICE_SEC * 1000) R.onLimit && R.onLimit(); }, 200);
+      });
+    };
+    R.stop = function () {
+      return new Promise(function (ok) {
+        clearInterval(R.tk); clearInterval(R.iv);
+        var ms = Date.now() - R.t0;
+        var end = function () {
+          try { R.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          try { R.ac && R.ac.close(); } catch (e) {}
+          R.on = false;
+          var type = (R.rec && R.rec.mimeType) || "audio/webm";
+          ok({ blob: new Blob(R.chunks, { type: type }), mime: type.split(";")[0], ms: ms, wave: bars48(R.wave) });
+        };
+        if (R.rec && R.rec.state !== "inactive") { R.rec.onstop = end; try { R.rec.stop(); } catch (e) { end(); } } else end();
+      });
+    };
+    return R;
+  }
+  function bars48(w) {
+    var out = [], n = 48;
+    if (!w.length) { for (var j = 0; j < n; j++) out.push(4); return out; }
+    for (var i = 0; i < n; i++) {
+      var a = Math.floor(i * w.length / n), b = Math.max(a + 1, Math.floor((i + 1) * w.length / n)), mx = 0;
+      for (var k = a; k < b && k < w.length; k++) if (w[k] > mx) mx = w[k];
+      out.push(Math.max(2, Math.round(mx * 31)));
+    }
+    return out;
+  }
+
+  /* ---------------- audio player (one for all) ---------------- */
+  function player() {
+    if (S.audio) return S.audio;
+    var a = new Audio(); a.preload = "none";
+    a.addEventListener("timeupdate", function () { paintPlay(); });
+    a.addEventListener("ended", function () { S.playing = null; paintPlay(true); });
+    a.addEventListener("pause", function () { paintPlay(true); });
+    a.addEventListener("play", function () { paintPlay(true); });
+    S.audio = a; return a;
+  }
+  function togglePlay(id, mid) {
+    var m = findMsg(id, mid); if (!m || !m.f) return;
+    var a = player(), src = m.f.local || m.f.u;
+    if (!src) return;
+    if (S.playing === mid) { a.paused ? a.play() : a.pause(); return; }
+    S.playing = mid; a.src = src; a.playbackRate = S.speed; a.play().catch(function () { toast("Can't play this audio"); });
+    paintPlay(true);
+  }
+  function paintPlay(all) {
+    var a = S.audio;
+    document.querySelectorAll(".mq3-voice").forEach(function (el) {
+      var on = String(S.playing) === el.dataset.m, playing = on && a && !a.paused;
+      if (all || on) {
+        var b = el.querySelector(".mq3-pl"); if (b) b.innerHTML = ic(playing ? "pause" : "play");
+        el.classList.toggle("on", on);
+      }
+      if (on && a && a.duration) {
+        el.style.setProperty("--p", (a.currentTime / a.duration * 100).toFixed(1) + "%");
+        var d = el.querySelector(".mq3-vd"); if (d) d.textContent = mmss(a.currentTime * 1000);
+      } else if (all && !on) el.style.setProperty("--p", "0%");
+    });
+  }
+  function findMsg(id, mid) { var c = S.conv.get(id); if (!c) return null; mid = +mid; for (var i = 0; i < c.msgs.length; i++) if (c.msgs[i].id === mid) return c.msgs[i]; return null; }
+
+  /* ---------------- realtime ---------------- */
+  function rtStart() {
+    if (S.rt.started) return; S.rt.started = true;
+    var url = (S.o.sbUrl || window.MQ_SUPABASE_URL || "").trim(), key = (S.o.sbKey || window.MQ_SUPABASE_KEY || "").trim();
+    if (!url || !key) return;
+    var go = function () {
+      try {
+        S.rt.client = window.supabase.createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "mq3-rt" } });
+        syncTopics();
+      } catch (e) {}
+    };
+    if (window.supabase && window.supabase.createClient) return go();
+    var s = document.createElement("script"); s.src = SBJS; s.async = true; s.onload = go; document.head.appendChild(s);
+  }
+  function rtOk() {
+    var any = false, all = true;
+    S.rt.chans.forEach(function (ch) { any = true; if (!ch._ok) all = false; });
+    return any && all;
+  }
+  function wantTopics() {
+    var w = new Set();
+    if (S.role === "a") {
+      if (S.rt.admin) w.add(S.rt.admin);
+      S.views.forEach(function (v) { var it = v.id && itemOf(v.id); if (it && it.rt) w.add(it.rt); });
+    } else S.items.forEach(function (it) { if (it.on && it.rt) w.add(it.rt); });
+    return w;
+  }
+  function syncTopics() {
+    if (!S.rt.client || !S.me) return;
+    var want = wantTopics();
+    want.forEach(function (t) { if (!S.rt.chans.has(t)) join(t); });
+    S.rt.chans.forEach(function (ch, t) { if (!want.has(t)) { try { S.rt.client.removeChannel(ch); } catch (e) {} S.rt.chans.delete(t); } });
+  }
+  function join(topic) {
+    var ch = S.rt.client.channel(topic, { config: { broadcast: { self: false }, presence: { key: S.me }, private: false } });
+    ch.on("broadcast", { event: "*" }, function (msg) { onSignal(topic, msg.event, msg.payload || {}); });
+    if (topic.indexOf("mqc-") === 0) ch.on("presence", { event: "sync" }, function () { onPresence(topic, ch); });
+    ch.subscribe(function (status) {
+      var was = ch._ok; ch._ok = status === "SUBSCRIBED";
+      if (ch._ok && S.role !== "a" && topic.indexOf("mqc-") === 0) { try { ch.track({ w: S.me }); } catch (e) {} }
+      if (ch._ok && was === false) { inboxSoon(); S.views.forEach(function (v) { if (v.id) fetchNew(v.id); }); }
+      if (!ch._ok && status !== "CLOSED") ch._ok = false;
+    });
+    ch._ok = undefined;
+    S.rt.chans.set(topic, ch);
+  }
+  function convByTopic(topic) { for (var i = 0; i < S.items.length; i++) if (S.items[i].rt === topic) return S.items[i]; return null; }
+  function onSignal(topic, ev, p) {
+    var id = p.c;
+    if (ev === "m") {
+      if (p.s === S.me && conv(id).msgs.some(function (m) { return m.id === p.id; })) return;
+      inboxSoon();
+      if (anyView(id)) fetchNew(id);
+    } else if (ev === "x") {
+      var m = findMsg(id, p.id);
+      if (m) { m.x = true; m.b = ""; delete m.f; paintConv(id, "all-keep"); saveConv(conv(id)); }
+      inboxSoon();
+    } else if (ev === "r") {
+      if (p.w && p.w !== S.me) { var c = conv(id); if (c.rc[p.w] || c.loaded) { c.rc[p.w] = [p.r || 0, p.d || 0]; paintConv(id, "ticks"); } }
+      if (S.role === "a" || p.w === S.me) return;
+    } else if (ev === "s") {
+      var it = itemOf(id);
+      if (it) { it.on = !!p.on; it.as = !!p.as; it.cs = S.role === "a" || S.role === "t" ? it.on : it.on && (it.k === "class" || it.as); }
+      paintAll(); inboxSoon();
+    } else if (ev === "t") {
+      if (!p.w || p.w === S.me) return;
+      var it2 = convByTopic(topic) || itemOf(id); if (!it2) return;
+      var c2 = conv(it2.c); c2.typing.set(p.w, { n: p.n || "", until: Date.now() + 4500 });
+      paintTyping(it2.c);
+      setTimeout(function () { paintTyping(it2.c); }, 4700);
+    }
+  }
+  function onPresence(topic, ch) {
+    var it = convByTopic(topic); if (!it) return;
+    var c = conv(it.c), st = ch.presenceState(), on = new Set();
+    Object.keys(st).forEach(function (k) { (st[k] || []).forEach(function (p) { if (p && p.w) on.add(p.w); }); });
+    c.online = on; paintHead(it.c);
+  }
+  function anyView(id) { var f = false; S.views.forEach(function (v) { if (v.id === id) f = true; }); return f; }
+  var lastTyping = 0;
+  function sendTyping(id) {
+    if (S.role === "a" || Date.now() - lastTyping < 2500) return;
+    var it = itemOf(id), ch = it && S.rt.chans.get(it.rt);
+    if (!ch || !ch._ok) return;
+    lastTyping = Date.now();
+    try { ch.send({ type: "broadcast", event: "t", payload: { c: id, w: S.me, n: S.o.myName || "" } }); } catch (e) {}
+  }
+  // without realtime: a gentle look every few seconds
+  setInterval(function () {
+    if (!S.o || !S.ready || document.hidden) return;
+    if (rtOk()) { if (Date.now() - S.lastInbox > 300000) loadInbox(); return; }
+    if (Date.now() - S.lastInbox > (S.items.length ? 30000 : 120000)) loadInbox();
+    S.views.forEach(function (v) { if (v.id && v.visible() && Date.now() - conv(v.id).lastFetch > 8000) fetchNew(v.id); });
+  }, 4000);
+  document.addEventListener("visibilitychange", function () {
+    if (!S.o || document.hidden) { notifyUnread(); return; }
+    notifyUnread();
+    if (Date.now() - S.lastInbox > 15000) loadInbox();
+    S.views.forEach(function (v) { if (v.id && v.visible()) fetchNew(v.id); });
+    readSoon();
+  });
+
+  /* ---------------- toast + new message alert ---------------- */
+  function toast(t) {
+    var d = document.createElement("div"); d.className = "mq3-toast"; d.textContent = t; d.setAttribute("role", "status");
+    document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add("in"); });
+    setTimeout(function () { d.classList.remove("in"); setTimeout(function () { d.remove(); }, 300); }, 2600);
+  }
+  function ping() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!S.sound) S.sound = new AC();
+      var ac = S.sound; if (ac.state === "suspended") ac.resume();
+      [[880, 0], [1320, 0.09]].forEach(function (n) {
+        var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + n[1];
+        o.frequency.value = n[0]; o.type = "sine"; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.18);
+      });
+    } catch (e) {}
+  }
+  function newMsgAlert(it) {
+    if (S.o.alerts === false) return;
+    ping();
+    if (S.overlay && !S.overlay.root.hidden) return;
+    var old = $(".mq3-pop"); if (old) old.remove();
+    var who = it.k === "batch" || S.role === "a" ? (it.lm.s === "a" ? "Admin" : it.lm.n) : it.lm.s === "a" ? "Admin" : it.ti;
+    var d = document.createElement("button"); d.type = "button"; d.className = "mq3-pop";
+    d.innerHTML = av(it.ti, it.k) + '<span><b>' + esc(it.ti) + "</b><small>" + esc((it.k === "batch" || S.role === "a" ? who + ": " : "") + preview(it.lm)) + "</small></span>";
+    d.addEventListener("click", function () { d.remove(); api.openId(it.c); });
+    document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add("in"); });
+    clearTimeout(S.toastT); S.toastT = setTimeout(function () { d.classList.remove("in"); setTimeout(function () { d.remove(); }, 300); }, 5000);
+  }
+
+  /* ---------------- painting: shared bits ---------------- */
+  function av(name, kind, big) {
+    return '<span class="mq3-av' + (big ? " big" : "") + '" style="--h:' + hue(name) + '">' + (kind === "batch" ? ic("users") : esc(initials(name))) + "</span>";
+  }
+  function preview(lm) {
+    if (!lm) return "";
+    if (lm.x) return "🚫 This message was deleted";
+    switch (lm.k) {
+      case "image": return "📷 " + (lm.b || "Photo");
+      case "video": return "🎥 " + (lm.b || "Video");
+      case "voice": return "🎤 Voice message";
+      case "audio": return "🎵 " + (lm.b || "Audio");
+      case "pdf": case "doc": return "📄 " + (lm.b || "Document");
+      case "invite": return "📅 Class invite";
+    }
+    return lm.b || "";
+  }
+  function senderLabel(m, it) {
+    if (m.s === "a") return "Admin";
+    return m.n || "";
+  }
+  function showNames(it) { return !!it; }   /* v5: names on every chat */
+  function tickOf(c, m) {
+    if (m.id < 0) return m.st === "fail" ? "fail" : "wait";
+    var ks = Object.keys(c.rc || {});
+    if (!ks.length) return "sent";
+    var rd = true, dl = true;
+    ks.forEach(function (k) { var v = c.rc[k] || [0, 0]; if ((v[0] || 0) < m.id) rd = false; if ((v[1] || 0) < m.id) dl = false; });
+    return rd ? "read" : dl ? "dlv" : "sent";
+  }
+
+  function paintAll() { paintLists(); S.views.forEach(function (v) { v.paintHead(); v.paintComposer(); }); }
+  function paintLists() { if (S.overlay) S.overlay.paintList(); }
+  function paintConv(id, how) { S.views.forEach(function (v) { if (v.id === id) v.paint(how); }); if (how !== "ticks") paintLists(); }
+  function paintMsg(id, m) { S.views.forEach(function (v) { if (v.id === id) v.paintOne(m); }); }
+  function paintHead(id) { S.views.forEach(function (v) { if (v.id === id) v.paintHead(); }); }
+  function paintTyping(id) { paintHead(id); paintLists(); }
+  function typingText(id) {
+    var c = S.conv.get(id); if (!c) return "";
+    var now = Date.now(), names = [];
+    c.typing.forEach(function (v, k) { if (v.until > now) names.push(v.n || "Someone"); else c.typing.delete(k); });
+    if (!names.length) return "";
+    var it = itemOf(id);
+    if (it && it.k === "class" && S.role !== "a") return "typing…";
+    return names.length === 1 ? names[0] + " is typing…" : names.length + " people are typing…";
+  }
+
+  /* ---------------- one message as HTML ---------------- */
+  function contentHtml(m, it, id) {
+    var f = m.f || {}, meta = f.meta || {}, cap = m.b ? '<div class="mq3-cap">' + linkify(m.b) + "</div>" : "";
+    var src = f.local || f.u || "";
+    var up = m.st === "up" ? '<span class="mq3-ring" style="--p:' + Math.round((m.p || 0) * 100) + '"><button type="button" data-act="cancel" aria-label="Cancel upload">' + ic("close") + "</button></span>" : "";
+    var retry = m.st === "fail" && m.fileFail ? '<button type="button" class="mq3-retry" data-act="retry" aria-label="Retry">' + ic("retry") + "</button>" : "";
+    var ratio = meta.w && meta.h ? Math.max(0.42, Math.min(1.8, meta.h / meta.w)) : 0.75;
+    switch (m.k) {
+      case "image":
+        return '<button type="button" class="mq3-media" data-act="view" style="--r:' + ratio + '">' +
+          (meta.th ? '<img class="th" src="' + esc(meta.th) + '" alt="">' : "") +
+          (src ? '<img class="full" src="' + esc(src) + '" alt="Photo" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')">' : "") + up + retry + "</button>" + cap;
+      case "video":
+        return '<button type="button" class="mq3-media vid" data-act="view" style="--r:' + ratio + '">' +
+          (meta.th ? '<img class="th ok" src="' + esc(meta.th) + '" alt="">' : "") +
+          (m.st !== "up" ? '<span class="mq3-vplay">' + ic("play") + "</span>" : "") +
+          (meta.dur ? '<span class="mq3-vdur">' + ic("video") + mmss(meta.dur) + "</span>" : "") + up + retry + "</button>" + cap;
+      case "voice": case "audio":
+        var w = Array.isArray(meta.wave) && meta.wave.length ? meta.wave : null, bars = "";
+        for (var i = 0; i < 40; i++) { var v = w ? w[Math.floor(i * w.length / 40)] : 6 + ((i * 7) % 11); bars += '<i style="--v:' + Math.max(2, Math.min(31, v)) + '"></i>'; }
+        return '<div class="mq3-voice' + (m.k === "audio" ? " aud" : "") + '" data-m="' + m.id + '">' +
+          (m.st === "up" || m.st === "wait" && !f.u && !f.local ? '<span class="mq3-ring sm" style="--p:' + Math.round((m.p || 0) * 100) + '"></span>' : '<button type="button" class="mq3-pl" data-act="play" aria-label="Play">' + ic("play") + "</button>") +
+          '<div class="mq3-wave">' + bars + '</div><span class="mq3-vd">' + mmss(meta.dur) + "</span>" +
+          '<button type="button" class="mq3-sp" data-act="speed" aria-label="Playback speed">' + S.speed + "×</button>" + retry + "</div>" + cap;
+      case "pdf": case "doc":
+        var ext = String(f.nm || "").split(".").pop().toUpperCase().slice(0, 4) || (m.k === "pdf" ? "PDF" : "DOC");
+        var inner = '<span class="mq3-dext ' + (m.k === "pdf" ? "pdf" : "") + '">' + esc(ext) + '</span><span class="mq3-dn"><b>' + esc(f.nm || "Document") + "</b><small>" + fsize(f.z || 0) + " · " + esc(ext) + "</small></span>" + up + retry;
+        return (f.u ? '<a class="mq3-doc" href="' + esc(f.u) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<div class="mq3-doc">' + inner + "</div>") + cap;
+      case "invite":
+        var x = m.meta || {}, wk = Array.isArray(x.days) && x.days.length ? x.days.join(" · ") : "";
+        var dt = x.date ? new Date(x.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "";
+        var tm = x.time ? (function (t) { var p = t.split(":"), h = +p[0]; return (h % 12 || 12) + ":" + p[1] + " " + (h >= 12 ? "PM" : "AM"); })(x.time) : "";
+        return '<div class="mq3-inv"><small>CLASS INVITE</small><b>' + esc(dt) + (tm ? " · " + esc(tm) : "") + "</b>" + (wk ? '<span>Every ' + esc(wk) + "</span>" : "") +
+          (S.role === "s" && typeof S.o.join === "function" ? '<button type="button" class="mq3-join" data-act="join">' + ic("video") + " Join class</button>" : '<span class="mq3-sub">' + (S.role === "s" ? "Invite from the " + (m.s === "a" ? "academy" : "teacher") : it && it.k === "batch" ? "Sent to the batch" : "Sent to the student") + "</span>") + "</div>";
+    }
+    return '<div class="mq3-txt' + (bigEmoji(m.b) ? " big" : "") + '">' + linkify(m.b) + "</div>";
+  }
+  function rowHtml(c, m, it, prev) {
+    var mine = m.s === S.me, grp = !prev || prev.s !== m.s || m.t - prev.t > 300000 || dkey(prev.t) !== dkey(m.t);
+    var name = !mine && (showNames(it) || m.s === "a") && grp ? '<span class="mq3-who" style="--h:' + hue(m.s) + '">' + (m.s === "a" ? ic("shield") : "") + esc(senderLabel(m, it)) + "</span>" : "";
+    var meta = '<span class="mq3-meta"><time>' + hm(m.t) + "</time>" + (mine ? TICK[tickOf(c, m)] : "") + "</span>";
+    if (m.x) {
+      return '<div class="mq3-row ' + (mine ? "me" : "them") + (grp ? " g" : "") + '" data-id="' + m.id + '"><div class="mq3-b del">' + name +
+        '<div class="mq3-txt"><em>🚫 ' + (mine ? "You deleted this message" : "This message was deleted") + "</em></div>" + meta + "</div></div>";
+    }
+    var q = "";
+    if (m.q) {
+      q = m.q.x ? '<div class="mq3-q"><em>Message not available</em></div>'
+        : '<button type="button" class="mq3-q" data-act="goto" data-to="' + m.q.id + '" style="--h:' + hue(m.q.s) + '"><b>' + esc(m.q.s === S.me ? "You" : m.q.s === "a" ? "Admin" : m.q.n || "") + "</b><span>" + esc(preview(m.q)) + "</span></button>";
+    }
+    var media = /^(image|video)$/.test(m.k) && !m.b ? " media" : "";
+    return '<div class="mq3-row ' + (mine ? "me" : "them") + (grp ? " g" : "") + (m.id < 0 ? " pend" : "") + '" data-id="' + m.id + '">' +
+      '<div class="mq3-b k-' + m.k + media + (m.s === "a" ? " adm" : "") + '">' + name + q + contentHtml(m, it, c.id) + meta + "</div>" +
+      (m.st === "fail" && !m.fileFail ? '<button type="button" class="mq3-resend" data-act="resend" aria-label="Send again">' + ic("alert") + "</button>" : "") + "</div>";
+  }
+
+  /* ---------------- a chat view (overlay pane or inside a page) ---------------- */
+  function makeView(host, opt) {
+    opt = opt || {};
+    var V = { id: null, host: host, reply: null, unreadAt: 0, rec: null, search: "" };
+    host.classList.add("mq3-view");
+    host.innerHTML =
+      '<header class="mq3-head">' +
+      (opt.embedded ? "" : '<button type="button" class="mq3-ib" data-act="back" aria-label="Back">' + ic("back") + "</button>") +
+      '<button type="button" class="mq3-who-btn" data-act="info"><span class="mq3-hav"></span><span class="mq3-ht"><b></b><small></small></span></button>' +
+      '<button type="button" class="mq3-ib" data-act="find" aria-label="Search in chat">' + ic("search") + "</button>" +
+      '<button type="button" class="mq3-ib" data-act="info" aria-label="Chat info">' + ic("more") + "</button></header>" +
+      '<div class="mq3-find" hidden><input type="search" placeholder="Search messages" aria-label="Search messages"><button type="button" class="mq3-ib" data-act="findx" aria-label="Close search">' + ic("close") + "</button></div>" +
+      '<div class="mq3-msgs" tabindex="-1"><div class="mq3-top"></div><div class="mq3-list" role="log" aria-live="polite"></div></div>' +
+      '<button type="button" class="mq3-fab" data-act="bottom" hidden aria-label="Go to the latest">' + ic("down") + '<span class="mq3-badge" hidden></span></button>' +
+      '<footer class="mq3-comp"></footer><div class="mq3-sheet" hidden></div>';
+    var els = {
+      head: host.querySelector(".mq3-head"), msgs: host.querySelector(".mq3-msgs"), list: host.querySelector(".mq3-list"), top: host.querySelector(".mq3-top"),
+      fab: host.querySelector(".mq3-fab"), comp: host.querySelector(".mq3-comp"), sheet: host.querySelector(".mq3-sheet"), find: host.querySelector(".mq3-find")
+    };
+    V.visible = function () { return !!V.id && host.isConnected && host.offsetParent !== null && (!opt.isShown || opt.isShown()); };
+    V.set = function (id) {
+      if (V.rec) cancelRec();
+      V.id = id; V.reply = null; V.search = ""; V.fabCount = 0; els.find.hidden = true; els.sheet.hidden = true; els.comp.innerHTML = "";
+      if (!id) { els.list.innerHTML = ""; return; }
+      var it = itemOf(id), c = conv(id);
+      V.unreadAt = it && it.u ? it.u : 0;
+      V.paintHead(); V.paintComposer(); V.paint("all");
+      if (!c.loaded) {
+        DB.get("c:" + id).then(function (x) {
+          if (x && !c.loaded && V.id === id) { c.msgs = (x.msgs || []).concat(c.msgs.filter(function (m) { return m.id < 0; })); c.rc = x.rc || {}; c.seen = x.seen || {}; c.more = !!x.more; V.paint("all"); }
+          fetchFirst(id);
+        });
+      } else fetchNew(id);
+      syncTopics();
+    };
+    V.paintHead = function () {
+      if (!V.id) return;
+      var it = itemOf(V.id) || {}, c = conv(V.id), sub = typingText(V.id);
+      els.head.querySelector(".mq3-hav").innerHTML = av(it.ti || "", it.k);
+      els.head.querySelector(".mq3-ht b").textContent = it.ti || "Chat";
+      var small = els.head.querySelector(".mq3-ht small");
+      small.classList.toggle("typing", !!sub);
+      if (!sub) {
+        if (it.k === "class") {
+          var on = false, seen = 0;
+          Object.keys(c.rc || {}).forEach(function (w) { if (c.online.has(w)) on = true; if (c.seen && c.seen[w] > seen) seen = c.seen[w]; });
+          sub = on ? "online" : seen ? seenText(seen) : it.su || "";
+          if (S.role === "a") sub = it.su || "";
+        } else sub = it.k === "batch" ? (it.su ? it.su + " · " : "") + "tap for group info" : it.su || "";
+      }
+      small.textContent = sub;
+    };
+    V.paintComposer = function () {
+      if (!V.id) { els.comp.innerHTML = ""; return; }
+      var it = itemOf(V.id);
+      if (!it) { els.comp.innerHTML = '<div class="mq3-note">This chat is not available.</div>'; return; }
+      if (it.k === "batch" && !it.on) {
+        els.comp.innerHTML = '<div class="mq3-note">Chat is off for this batch.' + (S.role === "a" && typeof S.o.openBatch === "function" ? ' <button type="button" class="mq3-btn" data-act="obatch">Open batch</button>' : "") + "</div>";
+        return;
+      }
+      if (!canSend(it)) { els.comp.innerHTML = '<div class="mq3-note">' + ic("lock") + " Only admin and teacher can send messages</div>"; return; }
+      if (els.comp.querySelector("textarea")) { els.comp.querySelector(".mq3-attach").hidden = !S.files; return; }
+      els.comp.innerHTML =
+        '<div class="mq3-rbar" hidden></div>' +
+        '<div class="mq3-bar"><div class="mq3-field">' +
+        '<button type="button" class="mq3-ib" data-act="emoji" aria-label="Emoji">' + ic("emoji") + "</button>" +
+        '<textarea rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea>' +
+        '<button type="button" class="mq3-ib mq3-attach" data-act="attach" aria-label="Attach"' + (S.files ? "" : " hidden") + ">" + ic("clip") + "</button></div>" +
+        '<button type="button" class="mq3-go" data-act="go" aria-label="Record voice">' + ic("mic") + "</button></div>" +
+        '<div class="mq3-recbar" hidden><span class="mq3-dot"></span><span class="mq3-rt">0:00</span><span class="mq3-rw"></span><span class="mq3-hint">‹ Slide to cancel</span>' +
+        '<button type="button" class="mq3-ib" data-act="reccancel" aria-label="Cancel recording">' + ic("trash") + '</button><button type="button" class="mq3-go" data-act="recsend" aria-label="Send voice">' + ic("send") + "</button></div>" +
+        '<div class="mq3-emoji" hidden>' + EMOJI.map(function (x) { return '<button type="button" data-emo="' + x + '">' + x + "</button>"; }).join("") + "</div>" +
+        '<div class="mq3-menu" hidden>' +
+        '<button type="button" data-pick="media">' + ic("img") + "<span>Photos &amp; videos</span></button>" +
+        '<button type="button" data-pick="camera">' + ic("cam") + "<span>Camera</span></button>" +
+        '<button type="button" data-pick="doc">' + ic("doc") + "<span>Document</span></button>" +
+        '<button type="button" data-pick="audio">' + ic("music") + "<span>Audio</span></button></div>";
+      var ta = els.comp.querySelector("textarea");
+      var draft = sessionStorage.getItem("mq3d:" + V.id); if (draft) ta.value = draft;
+      fit(ta); goIcon();
+    };
+    function fit(ta) { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 132) + "px"; }
+    function goIcon() {
+      var ta = els.comp.querySelector("textarea"), go = els.comp.querySelector(".mq3-bar .mq3-go"); if (!ta || !go) return;
+      var has = !!ta.value.trim(), mic = !has && S.files;
+      go.innerHTML = ic(mic ? "mic" : "send"); go.classList.toggle("mic", mic); go.setAttribute("aria-label", mic ? "Hold to record a voice message" : "Send");
+      go.disabled = !has && !mic;
+    }
+
+    /* paint messages */
+    V.paint = function (how) {
+      if (!V.id) return;
+      var c = conv(V.id), it = itemOf(V.id), box = els.msgs;
+      var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+      if (how === "ticks") { paintTicks(c); return; }
+      var oldH = box.scrollHeight, oldTop = box.scrollTop;
+      if (!c.loaded && !c.msgs.length) { els.list.innerHTML = skeleton(); return; }
+      var h = "", last = "", q = V.search.toLowerCase(), firstUnread = 0;
+      if (V.unreadAt) { var others = c.msgs.filter(function (m) { return m.id > 0 && m.s !== S.me; }); var fu = others[others.length - V.unreadAt]; firstUnread = fu ? fu.id : 0; }
+      if (c.more) h += '<div class="mq3-older"><span class="mq3-spin"></span></div>';
+      else if (c.loaded) h += '<div class="mq3-keep">' + ic("lock") + " Messages and files are kept for 30 days</div>";
+      if (c.loaded && !c.msgs.length) h += '<div class="mq3-empty">No messages yet. Say salaam 👋</div>';
+      var prev = null;
+      c.msgs.forEach(function (m) {
+        if (q && !(String(m.b || "").toLowerCase().indexOf(q) >= 0 || String((m.f || {}).nm || "").toLowerCase().indexOf(q) >= 0)) return;
+        var ub = firstUnread && m.id === firstUnread ? '<div class="mq3-unread" id="mq3u"><span>' + V.unreadAt + (V.unreadAt === 1 ? " unread message" : " unread messages") + "</span></div>" : "";
+        var k = dkey(m.t); if (k !== last) { last = k; prev = null; h += ub + '<div class="mq3-day"><span>' + dayLabel(m.t) + "</span></div>"; ub = ""; }
+        h += ub;
+        h += rowHtml(c, m, it, prev); prev = m;
+      });
+      els.list.innerHTML = h;
+      if (how === "older") { box.scrollTop = oldTop + (box.scrollHeight - oldH); }
+      else if (how === "all") {
+        var u = els.list.querySelector("#mq3u");
+        var uTop = u ? u.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop : 0;
+        if (u && uTop < box.scrollHeight - box.clientHeight) box.scrollTop = Math.max(0, uTop - 56); else box.scrollTop = box.scrollHeight;
+      }
+      else if (how === "mine" || nearBottom) box.scrollTop = box.scrollHeight;
+      else if (how === "new") { V.fabCount = (V.fabCount || 0) + 1; }
+      if (how === "all-keep" && nearBottom) box.scrollTop = box.scrollHeight;
+      fab(); paintPlay(true);
+      if (how === "new" || how === "all") readSoon();
+      watchTop();
+    };
+    V.paintOne = function (m) {
+      var row = els.list.querySelector('.mq3-row[data-id="' + m.id + '"]'); if (!row) { V.paint("all-keep"); return; }
+      var c = conv(V.id), i = c.msgs.indexOf(m), prev = i > 0 ? c.msgs[i - 1] : null;
+      var t = document.createElement("div"); t.innerHTML = rowHtml(c, m, itemOf(V.id), prev && dkey(prev.t) === dkey(m.t) ? prev : null);
+      row.replaceWith(t.firstChild);
+    };
+    function paintTicks(c) {
+      els.list.querySelectorAll(".mq3-row.me").forEach(function (row) {
+        var m = findMsg(V.id, row.dataset.id); if (!m || m.x) return;
+        var tk = row.querySelector(".mq3-tk"), want = tickOf(c, m);
+        if (tk && !tk.classList.contains(want)) { var t = document.createElement("span"); t.innerHTML = TICK[want]; tk.replaceWith(t.firstChild); }
+      });
+      V.paintHead();
+    }
+    function skeleton() { var h = ""; for (var i = 0; i < 6; i++) h += '<div class="mq3-row ' + (i % 3 ? "them" : "me") + '"><div class="mq3-b sk" style="width:' + (38 + (i * 13) % 40) + '%"></div></div>'; return h; }
+    function fab() {
+      var box = els.msgs, far = box.scrollHeight - box.scrollTop - box.clientHeight > 300;
+      els.fab.hidden = !far;
+      var b = els.fab.querySelector(".mq3-badge"); if (!far) V.fabCount = 0; b.hidden = !V.fabCount; b.textContent = V.fabCount || "";
+    }
+    var topObs = null;
+    function watchTop() {
+      if (topObs) return;
+      if (!("IntersectionObserver" in window)) return;
+      topObs = new IntersectionObserver(function (en) { if (en[0].isIntersecting && V.id) fetchOlder(V.id); }, { root: els.msgs, rootMargin: "300px 0px 0px 0px" });
+      topObs.observe(els.top);
+    }
+    els.msgs.addEventListener("scroll", function () { fab(); var box = els.msgs; if (box.scrollHeight - box.scrollTop - box.clientHeight < 60) readSoon(); }, { passive: true });
+
+    /* composer actions */
+    function send() {
+      var ta = els.comp.querySelector("textarea"); if (!ta) return;
+      var v = ta.value; if (!v.trim()) return;
+      ta.value = ""; fit(ta); goIcon(); sessionStorage.removeItem("mq3d:" + V.id);
+      sendText(V.id, v, V.reply); setReply(null);
+      if (!matchMedia("(pointer:coarse)").matches) ta.focus();
+    }
+    function setReply(m) {
+      V.reply = m;
+      var bar = els.comp.querySelector(".mq3-rbar"); if (!bar) return;
+      if (!m) { bar.hidden = true; bar.innerHTML = ""; return; }
+      bar.innerHTML = '<div class="mq3-q" style="--h:' + hue(m.s) + '"><b>' + esc(m.s === S.me ? "You" : m.s === "a" ? "Admin" : m.n) + "</b><span>" + esc(preview(m)) + '</span></div><button type="button" class="mq3-ib" data-act="noreply" aria-label="Cancel reply">' + ic("close") + "</button>";
+      bar.hidden = false;
+      var ta = els.comp.querySelector("textarea"); if (ta) ta.focus();
+    }
+    var picker = document.createElement("input"); picker.type = "file"; picker.hidden = true; host.appendChild(picker);
+    picker.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(picker.files || []).slice(0, 10), rep = V.reply;
+      files.forEach(function (f, i) { sendFile(V.id, f, "", i === 0 ? rep : null); });
+      setReply(null); picker.value = "";
+    });
+    function pick(what) {
+      picker.removeAttribute("capture"); picker.multiple = what === "media";
+      picker.accept = what === "media" ? "image/*,video/*" : what === "camera" ? "image/*" : what === "audio" ? "audio/*" : ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.odt";
+      if (what === "camera") picker.setAttribute("capture", "environment");
+      picker.click();
+    }
+
+    /* voice: hold to record, slide left to cancel, slide up to lock; a tap starts hands-free */
+    var press = null;
+    function recUI(on) {
+      var bar = els.comp.querySelector(".mq3-bar"), rb = els.comp.querySelector(".mq3-recbar"); if (!bar || !rb) return;
+      bar.hidden = on; rb.hidden = !on; rb.classList.toggle("locked", !!(V.rec && V.rec.locked));
+    }
+    function startRec(locked) {
+      if (V.rec) return;
+      var R = Recorder(function (ms, wave) {
+        var rb = els.comp.querySelector(".mq3-recbar"); if (!rb) return;
+        rb.querySelector(".mq3-rt").textContent = mmss(ms);
+        var w = rb.querySelector(".mq3-rw"), last = wave.slice(-28), h = "";
+        for (var i = 0; i < last.length; i++) h += '<i style="--v:' + Math.max(2, Math.round(last[i] * 26)) + '"></i>';
+        w.innerHTML = h;
+      });
+      V.rec = R; R.locked = !!locked; R.onLimit = function () { finishRec(true); };
+      recUI(true);
+      R.start().catch(function () { V.rec = null; recUI(false); toast("Allow the microphone to send voice messages"); });
+    }
+    function finishRec(sendIt) {
+      var R = V.rec; if (!R) return; V.rec = null;
+      R.stop().then(function (out) {
+        recUI(false);
+        if (!sendIt) return;
+        if (out.ms < 800 || !out.blob.size) { toast("Hold to record, release to send"); return; }
+        var mime = out.mime === "audio/x-m4a" ? "audio/mp4" : out.mime;
+        var file = new File([out.blob], "voice." + (/mp4/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : "webm"), { type: mime });
+        sendFile(V.id, file, "", V.reply, { kind: "voice", mime: mime, meta: { dur: out.ms, wave: out.wave } }); setReply(null);
+      });
+    }
+    function cancelRec() { finishRec(false); }
+    els.comp.addEventListener("pointerdown", function (e) {
+      var go = e.target.closest(".mq3-bar .mq3-go.mic"); if (!go) return;
+      e.preventDefault();
+      press = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
+      window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", endPress); window.addEventListener("pointercancel", onCancel);
+      startRec(false);
+    });
+    function unhook() { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", endPress); window.removeEventListener("pointercancel", onCancel); }
+    function onCancel() { unhook(); if (press) { press = null; if (V.rec && !V.rec.locked) cancelRec(); } }
+    function onMove(e) {
+      if (!press || !V.rec || V.rec.locked) return;
+      var dx = e.clientX - press.x, dy = e.clientY - press.y, rb = els.comp.querySelector(".mq3-recbar");
+      if (rb) rb.style.setProperty("--dx", Math.min(0, dx) + "px");
+      if (dx < -90) { press = null; unhook(); cancelRec(); toast("Voice message cancelled"); }
+      else if (dy < -70) { V.rec.locked = true; recUI(true); press = null; unhook(); }
+    }
+    function endPress(e) {
+      unhook();
+      if (!press) return;
+      var quick = Date.now() - press.t < 280; press = null;
+      if (!V.rec) return;
+      if (quick) { V.rec.locked = true; recUI(true); return; }
+      if (!V.rec.locked) finishRec(true);
+    }
+
+    els.comp.addEventListener("input", function (e) {
+      if (e.target.tagName !== "TEXTAREA") return;
+      fit(e.target); goIcon(); sendTyping(V.id);
+      try { sessionStorage.setItem("mq3d:" + V.id, e.target.value); } catch (x) {}
+    });
+    els.comp.addEventListener("keydown", function (e) {
+      if (e.target.tagName === "TEXTAREA" && e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer:coarse)").matches) { e.preventDefault(); send(); }
+    });
+    els.find.querySelector("input").addEventListener("input", debounce(function () { V.search = els.find.querySelector("input").value.trim(); V.paint("all-keep"); }, 200));
+
+    /* long-press / right-click: the message menu */
+    var lp = null;
+    els.list.addEventListener("pointerdown", function (e) {
+      var row = e.target.closest(".mq3-row"); if (!row || (e.target.closest("button,a") && !e.target.closest(".mq3-media"))) return;
+      lp = { row: row, x: e.clientX, y: e.clientY, t: setTimeout(function () { lp = null; V.lpAt = Date.now(); msgMenu(row); }, 480) };
+    });
+    els.list.addEventListener("pointermove", function (e) {
+      if (!lp) return;
+      var dx = e.clientX - lp.x;
+      if (Math.abs(e.clientY - lp.y) > 10 || Math.abs(dx) > 10) {
+        clearTimeout(lp.t);
+        if (dx > 50 && Math.abs(e.clientY - lp.y) < 30) { var m = findMsg(V.id, lp.row.dataset.id); lp = null; if (m && m.id > 0 && !m.x && canSend(itemOf(V.id))) setReply(m); }
+        else if (Math.abs(e.clientY - lp.y) > 10) lp = null;
+      }
+    });
+    ["pointerup", "pointercancel"].forEach(function (t) { els.list.addEventListener(t, function () { if (lp) { clearTimeout(lp.t); lp = null; } }); });
+    els.list.addEventListener("contextmenu", function (e) { var row = e.target.closest(".mq3-row"); if (row && !e.target.closest("a")) { e.preventDefault(); msgMenu(row); } });
+
+    function msgMenu(row) {
+      var m = findMsg(V.id, row.dataset.id); if (!m || m.id < 0 || m.x) return;
+      var it = itemOf(V.id), mine = m.s === S.me;
+      var canDel = S.role === "a" || (mine && Date.now() - m.t < 864e5);
+      var h = '<div class="mq3-sbox mq3-act"><div class="mq3-grab"></div>' +
+        (canSend(it) ? '<button type="button" data-do="reply">' + ic("reply") + "Reply</button>" : "") +
+        (m.b ? '<button type="button" data-do="copy">' + ic("copy") + "Copy</button>" : "") +
+        (mine && S.role !== "s" ? '<button type="button" data-do="minfo">' + ic("info") + "Info</button>" : "") +
+        (canDel ? '<button type="button" class="red" data-do="del">' + ic("trash") + "Delete for everyone</button>" : "") + "</div>";
+      openSheet(h, m);
+      row.classList.add("sel");
+    }
+    function openSheet(h, m) {
+      els.sheet.innerHTML = h; els.sheet.hidden = false; els.sheet._m = m || null;
+      requestAnimationFrame(function () { els.sheet.classList.add("in"); });
+    }
+    function closeSheet() {
+      els.sheet.classList.remove("in");
+      els.list.querySelectorAll(".mq3-row.sel").forEach(function (r) { r.classList.remove("sel"); });
+      setTimeout(function () { if (!els.sheet.classList.contains("in")) { els.sheet.hidden = true; els.sheet.innerHTML = ""; } }, 220);
+    }
+    els.sheet.addEventListener("click", function (e) {
+      if (e.target === els.sheet) { closeSheet(); return; }
+      var b = e.target.closest("[data-do]"); if (!b) return;
+      var m = els.sheet._m, d = b.dataset.do;
+      if (d === "reply") { closeSheet(); setReply(m); }
+      else if (d === "copy") { closeSheet(); try { navigator.clipboard.writeText(m.b); toast("Copied"); } catch (x) { toast("Could not copy"); } }
+      else if (d === "del") {
+        openSheet('<div class="mq3-sbox"><b class="mq3-st">Delete for everyone?</b><p class="mq3-sp2">This message will be removed for everyone in this chat.</p><div class="mq3-two"><button type="button" data-do="x">Cancel</button><button type="button" class="red" data-do="delok">Delete</button></div></div>', m);
+      }
+      else if (d === "delok") {
+        closeSheet(); var was = { b: m.b, f: m.f }; m.x = true; m.b = ""; delete m.f; V.paint("all-keep");
+        call({ action: "del", c: V.id, id: m.id }).then(function (r) { if (r.result !== "success") { m.x = false; m.b = was.b; m.f = was.f; V.paint("all-keep"); toast(ERR[r.error] || "Could not delete"); } else saveConv(conv(V.id)); });
+      }
+      else if (d === "minfo") {
+        els.sheet.innerHTML = '<div class="mq3-sbox"><b class="mq3-st">Message info</b><div class="mq3-spin c"></div></div>';
+        call({ action: "info", c: V.id, id: m.id }).then(function (r) {
+          if (r.result !== "success") { closeSheet(); toast("Could not load"); return; }
+          var rows = r.rows || [], rd = rows.filter(function (x) { return x.rd; }), dl = rows.filter(function (x) { return !x.rd && x.dl; }), no = rows.filter(function (x) { return !x.dl; });
+          var grp = function (t, a, cls) { return a.length ? '<div class="mq3-ig"><small>' + t + " · " + a.length + "</small>" + a.map(function (x) { return '<div class="mq3-mem">' + av(x.n) + "<span>" + esc(x.n) + "</span>" + (x.at ? "<time>" + hm(x.at) + "</time>" : "") + "</div>"; }).join("") + "</div>" : ""; };
+          els.sheet.innerHTML = '<div class="mq3-sbox"><div class="mq3-grab"></div><b class="mq3-st">Message info</b>' + grp("Read by", rd) + grp("Delivered to", dl) + grp("Not delivered yet", no) + (!rows.length ? '<p class="mq3-sp2">No one else is in this chat yet.</p>' : "") + "</div>";
+        });
+      }
+      else if (d === "x") closeSheet();
+      else if (d === "obatch") { var ib = itemOf(V.id); closeSheet(); if (ib && S.o.openBatch) S.o.openBatch(ib.ref); }
+    });
+    function groupInfo() {
+      var it = itemOf(V.id); if (!it) return;
+      openSheet('<div class="mq3-sbox"><div class="mq3-grab"></div><div class="mq3-gi">' + av(it.ti, it.k, true) + "<b>" + esc(it.ti) + "</b><small>" + esc(it.su || "") + '</small></div><div class="mq3-spin c"></div></div>');
+      call({ action: "members", c: V.id }).then(function (r) {
+        if (r.result !== "success" || els.sheet.hidden) return;
+        var mem = r.members || [];
+        var sw = S.role === "a" && it.k === "batch"
+          ? '<p class="mq3-sp2">' + ic("lock") + " Chat " + (r.on ? "on" : "off") + " · " + (r.as ? "everyone can send" : "only admin and teacher can send") + ". Change it in the batch: " + esc(it.ref) + " → Chat.</p>" +
+            (typeof S.o.openBatch === "function" ? '<div class="mq3-two"><button type="button" data-do="obatch">Open batch ' + esc(it.ref) + "</button></div>" : "") : "";
+        var note = it.k === "class" ? '<p class="mq3-sp2">' + ic("shield") + (S.role === "a" ? " You are in every class chat. Your online status and reads are hidden." : " The academy office can also read and reply in this chat.") + "</p>" : "";
+        els.sheet.querySelector(".mq3-sbox").innerHTML = '<div class="mq3-grab"></div><div class="mq3-gi">' + av(it.ti, it.k, true) + "<b>" + esc(it.ti) + "</b><small>" + esc(it.su || "") + "</small></div>" + sw + note +
+          '<div class="mq3-ig"><small>' + mem.length + (mem.length === 1 ? " member" : " members") + "</small>" +
+          mem.map(function (x) { return '<div class="mq3-mem">' + av(x.n) + "<span>" + esc(x.n) + "<small>" + esc(x.r) + "</small></span>" + (conv(V.id).online.has(x.w) ? '<i class="mq3-on">online</i>' : "") + "</div>"; }).join("") + "</div>";
+      });
+    }
+
+    host.addEventListener("click", function (e) {
+      if (V.lpAt && Date.now() - V.lpAt < 700) { V.lpAt = 0; return; }
+      var t = e.target, a = t.closest("[data-act]"), emo = t.closest("[data-emo]"), pk = t.closest("[data-pick]");
+      var emoBox = els.comp.querySelector(".mq3-emoji"), menu = els.comp.querySelector(".mq3-menu");
+      if (emo) { var ta = els.comp.querySelector("textarea"); if (ta) { var s = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, s) + emo.dataset.emo + ta.value.slice(ta.selectionEnd || s); fit(ta); goIcon(); } return; }
+      if (pk) { menu.hidden = true; pick(pk.dataset.pick); return; }
+      if (!a) { if (menu && !t.closest(".mq3-menu")) menu.hidden = true; return; }
+      var row = t.closest(".mq3-row"), m = row ? findMsg(V.id, row.dataset.id) : null, act = a.dataset.act;
+      if (act !== "attach" && menu) menu.hidden = true;
+      switch (act) {
+        case "back": opt.onBack && opt.onBack(); break;
+        case "info": groupInfo(); break;
+        case "find": els.find.hidden = !els.find.hidden; if (!els.find.hidden) els.find.querySelector("input").focus(); else { V.search = ""; V.paint("all-keep"); } break;
+        case "findx": els.find.hidden = true; V.search = ""; els.find.querySelector("input").value = ""; V.paint("all-keep"); break;
+        case "bottom": els.msgs.scrollTo({ top: els.msgs.scrollHeight, behavior: "smooth" }); break;
+        case "go": if (!a.classList.contains("mic")) send(); break;
+        case "recsend": finishRec(true); break;
+        case "reccancel": cancelRec(); break;
+        case "emoji": emoBox.hidden = !emoBox.hidden; break;
+        case "attach": menu.hidden = !menu.hidden; break;
+        case "noreply": setReply(null); break;
+        case "obatch": var ob = itemOf(V.id); if (ob && S.o.openBatch) S.o.openBatch(ob.ref); break;
+        case "play": if (m) togglePlay(V.id, m.id); break;
+        case "speed": S.speed = S.speed === 1 ? 1.5 : S.speed === 1.5 ? 2 : 1; if (S.audio) S.audio.playbackRate = S.speed; document.querySelectorAll(".mq3-sp").forEach(function (b) { b.textContent = S.speed + "×"; }); break;
+        case "view": if (m) viewer(m); break;
+        case "cancel": if (m) { m.cancel = true; if (m.xhr) m.xhr.abort(); else removeLocal(V.id, m); } break;
+        case "retry": if (m && m.retry) m.retry(); break;
+        case "resend": if (m) deliver(V.id, m); break;
+        case "join": if (m && S.o.join) S.o.join(m.meta || {}); break;
+        case "goto":
+          var to = els.list.querySelector('.mq3-row[data-id="' + a.dataset.to + '"]');
+          if (to) { to.scrollIntoView({ block: "center", behavior: "smooth" }); to.classList.add("flash"); setTimeout(function () { to.classList.remove("flash"); }, 1400); }
+          break;
+      }
+    });
+    V.stopRec = function () { if (V.rec) cancelRec(); };
+    V.destroy = function () { if (V.rec) cancelRec(); if (topObs) topObs.disconnect(); S.views.delete(V); host.innerHTML = ""; host.classList.remove("mq3-view"); syncTopics(); };
+    S.views.add(V);
+    return V;
+  }
+
+  /* ---------------- photo / video viewer ---------------- */
+  function viewer(m) {
+    var f = m.f || {}, src = f.u || f.local; if (!src) return;
+    var d = document.createElement("div"); d.className = "mq3-lb";
+    d.innerHTML = '<div class="mq3-lbh"><b>' + esc(m.s === S.me ? "You" : m.s === "a" ? "Admin" : m.n || "") + "</b><small>" + esc(dayLabel(m.t) + " · " + hm(m.t)) + "</small>" +
+      '<a class="mq3-ib" href="' + esc(src) + '" target="_blank" rel="noopener" aria-label="Open original">' + ic("down") + '</a><button type="button" class="mq3-ib" data-x aria-label="Close">' + ic("close") + "</button></div>" +
+      (m.k === "video" ? '<video src="' + esc(src) + '" controls autoplay playsinline></video>' : '<img src="' + esc(src) + '" alt="Photo">') +
+      (m.b ? '<p class="mq3-lbc">' + linkify(m.b) + "</p>" : "");
+    var close = function () { d.classList.remove("in"); setTimeout(function () { d.remove(); }, 200); document.removeEventListener("keydown", key); };
+    var key = function (e) { if (e.key === "Escape") close(); };
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-x]")) close(); });
+    document.addEventListener("keydown", key);
+    document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add("in"); });
+  }
+
+  /* ---------------- the overlay: list + chat ---------------- */
+  function makeOverlay() {
+    var root = document.createElement("div"); root.className = "mq3"; root.hidden = true;
+    root.innerHTML = '<div class="mq3-shell" role="dialog" aria-label="Chats"><section class="mq3-side">' +
+      '<header class="mq3-lh"><b>' + esc(S.o.title || "Chats") + '</b><button type="button" class="mq3-ib" data-l="close" aria-label="Close chats">' + ic("close") + "</button></header>" +
+      '<div class="mq3-ls"><span>' + ic("search") + '</span><input type="search" placeholder="Search" aria-label="Search chats"></div>' +
+      '<div class="mq3-tabs" role="tablist" hidden></div><div class="mq3-items" role="list"></div></section>' +
+      '<section class="mq3-main"><div class="mq3-pane"></div><div class="mq3-blank">' + ic("chat") + "<b>ManzilulQuran chats</b><small>Pick a chat to start</small></div></section></div>";
+    document.body.appendChild(root);
+    var O = { root: root, tab: S.role === "t" ? "class" : "batch", q: "" };
+    var pane = root.querySelector(".mq3-pane"), itemsEl = root.querySelector(".mq3-items"), tabsEl = root.querySelector(".mq3-tabs");
+    O.view = makeView(pane, { onBack: function () { O.closeChat(); }, isShown: function () { return !root.hidden && root.classList.contains("chat-open"); } });
+    O.paintList = function () {
+      if (root.hidden && !O.dirty) { O.dirty = true; return; }
+      O.dirty = false;
+      var kinds = { batch: 0, class: 0 }, unread = { batch: 0, class: 0 };
+      S.items.forEach(function (it) { kinds[it.k]++; unread[it.k] += it.u || 0; });
+      var showTabs = S.role === "a" || (kinds.batch && kinds.class);
+      tabsEl.hidden = !showTabs;
+      if (showTabs) {
+        if (!kinds[O.tab] && S.role !== "a") O.tab = kinds.class ? "class" : "batch";
+        var order = S.role === "t" ? ["class", "batch"] : ["batch", "class"];
+        tabsEl.innerHTML = order.map(function (k) {
+          return '<button type="button" role="tab" data-tab="' + k + '" aria-selected="' + (O.tab === k) + '">' + (k === "batch" ? "Batches" : "Students") +
+            (unread[k] ? '<span class="mq3-badge">' + unread[k] + "</span>" : "") + "</button>";
+        }).join("");
+      }
+      var q = O.q.toLowerCase();
+      var list = S.items.filter(function (it) { return (!showTabs || it.k === O.tab) && (!q || (it.ti + " " + it.su).toLowerCase().indexOf(q) >= 0); });
+      if (S.role === "a") list.sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0); });
+      if (!S.ready) { itemsEl.innerHTML = '<div class="mq3-item sk"></div><div class="mq3-item sk"></div><div class="mq3-item sk"></div>'; return; }
+      if (!list.length) {
+        itemsEl.innerHTML = '<div class="mq3-none">' + ic("chat") + "<b>" + (q ? "No chats found" : "No chats yet") + "</b><small>" +
+          (q ? "" : S.role === "a" ? (O.tab === "class" ? "Turn on chat in a student's class sheet (Access → Chat)." : "Active batches show here.") : "Chats appear here when the office turns them on.") + "</small></div>";
+        return;
+      }
+      itemsEl.innerHTML = list.map(function (it) {
+        var tt = typingText(it.c), lm = it.lm, mine = lm && lm.s === S.me;
+        var pv = !it.on ? '<em class="mq3-off">Chat off</em>' : tt ? '<em class="mq3-typ">' + esc(tt) + "</em>" :
+          lm ? (mine && !lm.x ? TICK[tickOf(conv(it.c), lm)] : "") + esc((!mine && (it.k === "batch" || S.role === "a") && !lm.x ? (lm.s === "a" ? "Admin" : lm.n) + ": " : "") + preview(lm)) : '<span class="mq3-dim">' + esc(it.su || "") + "</span>";
+        return '<button type="button" class="mq3-item' + (it.u ? " unread" : "") + (O.view.id === it.c && root.classList.contains("chat-open") ? " cur" : "") + '" data-c="' + it.c + '" role="listitem">' +
+          av(it.ti, it.k) + '<span class="mq3-mid"><b>' + esc(it.ti) + "</b><small>" + pv + '</small></span><span class="mq3-end"><time>' + (lm ? listTime(lm.t) : "") + "</time>" +
+          (it.u ? '<span class="mq3-badge">' + it.u + "</span>" : "") + "</span></button>";
+      }).join("");
+    };
+    O.open = function () {
+      if (!root.hidden) return;
+      root.hidden = false; O.paintList();
+      requestAnimationFrame(function () { root.classList.add("in"); });
+      document.documentElement.classList.add("mq3-lock");
+      try { history.pushState({ mq3: 1 }, ""); O.hist = true; } catch (e) {}
+      if (Date.now() - S.lastInbox > 10000) loadInbox();
+    };
+    O.close = function (fromPop) {
+      if (root.hidden) return;
+      root.classList.remove("in", "chat-open");
+      setTimeout(function () { root.hidden = true; }, 220);
+      document.documentElement.classList.remove("mq3-lock");
+      O.view.stopRec();
+      if (O.hist && !fromPop) { O.hist = false; try { history.back(); } catch (e) {} }
+      O.hist = false;
+    };
+    O.openChat = function (id) {
+      O.open();
+      var it = itemOf(id); if (it && tabsEl && !tabsEl.hidden) O.tab = it.k;
+      root.classList.add("chat-open");
+      O.view.set(id);
+      O.paintList();
+    };
+    O.closeChat = function () { root.classList.remove("chat-open"); O.view.id = null; syncTopics(); O.paintList(); if (matchMedia("(min-width: 900px)").matches) return; };
+    root.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t === root) { O.close(); return; }
+      var it = t.closest(".mq3-item[data-c]"); if (it) { O.openChat(it.dataset.c); return; }
+      var tb = t.closest("[data-tab]"); if (tb) { O.tab = tb.dataset.tab; O.paintList(); return; }
+      if (t.closest('[data-l="close"]')) O.close();
+    });
+    root.querySelector(".mq3-ls input").addEventListener("input", debounce(function (e) { O.q = root.querySelector(".mq3-ls input").value.trim(); O.paintList(); }, 150));
+    window.addEventListener("popstate", function () {
+      if (root.hidden) return;
+      if (root.classList.contains("chat-open") && !matchMedia("(min-width: 900px)").matches) { O.closeChat(); try { history.pushState({ mq3: 1 }, ""); O.hist = true; } catch (e) {} }
+      else { O.hist = false; O.close(true); }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !root.hidden && !document.querySelector(".mq3-lb")) { if (root.classList.contains("chat-open") && !matchMedia("(min-width: 900px)").matches) O.closeChat(); else O.close(); } });
+    return O;
+  }
+
+  /* ---------------- public API ---------------- */
+  var api = {
+    init: function (o) {
+      if (S.o) return api;
+      S.o = Object.assign({ ns: "x", title: "Chats" }, o || {}); S.role = S.o.role || "s"; if (S.o.me) S.me = S.o.me;
+      S.overlay = makeOverlay();
+      DB.get("inbox").then(function (x) { if (x && !S.ready && x.items) applyInbox(x, true); });
+      loadInbox().then(function () { setTimeout(rtStart, 50); });
+      document.addEventListener("pointerdown", function unlock() { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC && !S.sound) S.sound = new AC(); } catch (e) {} document.removeEventListener("pointerdown", unlock); }, { once: true });
+      return api;
+    },
+    ready: function () { return S.inboxBusy || Promise.resolve(); },
+    openInbox: function () { if (S.overlay) S.overlay.open(); },
+    openId: function (id) { if (S.overlay) S.overlay.openChat(id); },
+    open: function (kind, ref) {
+      var go = function () { var it = S.byRef.get(kind + ":" + ref); if (it) api.openId(it.c); else toast(ERR.no_chat); };
+      S.ready ? go() : loadInbox().then(go);
+    },
+    close: function () { if (S.overlay) S.overlay.close(); },
+    mount: function (el, opt) {
+      var v = makeView(el, { embedded: true });
+      var go = function () { var it = S.byRef.get(opt.kind + ":" + opt.ref); if (it) v.set(it.c); else el.innerHTML = '<div class="mq3-note pad">This chat is not available.</div>'; };
+      S.ready ? go() : loadInbox().then(go);
+      return { destroy: function () { v.destroy(); }, refresh: function () { if (v.id) fetchNew(v.id); } };
+    },
+    sendInvite: function (kind, ref, meta) {
+      var go = function () {
+        var it = S.byRef.get(kind + ":" + ref); if (!it) return Promise.resolve(false);
+        var m = localMsg(it.c, { k: "invite", b: "", meta: meta || {} });
+        return deliver(it.c, m);
+      };
+      return S.ready ? go() : loadInbox().then(go);
+    },
+    has: function (kind, ref) { var it = S.byRef.get(kind + ":" + ref); return !!(it && it.on); },
+    unread: function (kind, ref) { var it = S.byRef.get(kind + ":" + ref); return it ? it.u || 0 : 0; },
+    total: function () { var n = 0; S.items.forEach(function (it) { n += it.u || 0; }); return n; },
+    items: function () { return S.items.slice(); },
+    refresh: function () { return loadInbox(); }
+  };
+  window.MQChat3 = api;
+})();
