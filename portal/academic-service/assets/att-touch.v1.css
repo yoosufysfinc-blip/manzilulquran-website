@@ -1,0 +1,85 @@
+/* Academic Service — att-touch.v1.css, with att-touch.v1.js (demo attendance only), 2026-12-09.
+   Every mark on the phone bar, the compact Note sheet, the class-sheet links.
+   PUBLISHED FILES ARE IMMUTABLE — create att-touch.v2.css to change this. */
+
+/* ---- the phone bar: all the marks, two rows, no sideways swipe ---- */
+@media (max-width:760px){
+  .ax-dock{ padding:4px 10px 8px; }
+  .ax-dock .dm{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; overflow:visible; padding:0; flex:1; }
+  .ax-dock .mkb{ min-width:0; width:100%; height:36px; padding:0; font-size:13.5px; border-radius:11px; }
+  .ax-dock.nosel .mkb{ opacity:.5; }
+  .ax-dock .mkb:active{ transform:scale(.93); }
+}
+/* the chosen day's line: two rows on a phone, so the name is not cut */
+@media (max-width:760px){
+  html.adm-skin .ax-pick.slim{ flex-wrap:wrap; row-gap:6px; padding:8px 8px 8px 12px; }
+  .ax-pick.slim .sl-t{ flex:1 1 100%; }
+  .ax-pick.slim .sl-t b{ max-width:64%; }
+  .ax-pick.slim .sl-b{ flex:1 1 100%; min-width:0; overflow-x:auto; scrollbar-width:none; }
+  .ax-pick.slim .sl-b::-webkit-scrollbar{ display:none; }
+  .ax-pick.slim .sl-b .ax-pill{ flex:none; }
+  .ax-pick.slim .sl-b [data-act="att-row"]{ display:inline-flex; }
+  .ax-pick.slim .sl-b .ax-x{ margin-left:auto; flex:none; }
+  .ax-stage:has(.ax-pick.slim) .ax-scroll{ bottom:118px; }
+}
+@media (min-width:540px) and (max-width:760px){
+  .ax-dock .dm{ grid-template-columns:repeat(11,minmax(0,1fr)); }
+}
+
+/* ---- the Note window: a compact sheet ---- */
+html.adm-skin .modal.axn{ max-width:540px; }
+html.adm-skin .modal.axn .modal-hd{ padding:14px 16px 10px; gap:8px; align-items:flex-start; }
+html.adm-skin .modal.axn .modal-hd h3{ display:flex; flex-direction:column; gap:3px; min-width:0; font-size:21px; line-height:1.15; }
+html.adm-skin .modal.axn .modal-hd h3 b{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.adm-skin .modal.axn .modal-hd h3 small{ font-family:"Manrope",system-ui,sans-serif; font-size:12px; font-weight:600; letter-spacing:0; color:rgba(250,246,238,.62);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.adm-skin .modal.axn .modal-bd{ padding:10px 16px 12px; display:flex; flex-direction:column; gap:10px; }
+html.adm-skin .modal.axn .field{ margin:0; }
+html.adm-skin .modal.axn .field>label{ font-size:9.5px; letter-spacing:.14em; margin-bottom:5px; }
+html.adm-skin .modal.axn .form-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; }
+html.adm-skin .modal.axn .form-grid>.span2,html.adm-skin .modal.axn .subx{ grid-column:1/-1; }
+html.adm-skin .modal.axn .input,html.adm-skin .modal.axn .select{ height:40px; min-height:40px; padding-top:0; padding-bottom:0; font-size:14px; border-radius:11px; }
+html.adm-skin .modal.axn .textarea{ min-height:56px; font-size:14px; border-radius:11px; }
+html.adm-skin .modal.axn .axn-kf>.select{ display:none; }
+.axn-mk{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.axn-mk .mkb{ height:46px; min-width:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  border-radius:12px; cursor:pointer; transition:transform .12s, box-shadow .2s; -webkit-tap-highlight-color:transparent; }
+.axn-mk .mkb b{ font-size:14px; line-height:1; }
+.axn-mk .mkb small{ font-size:9.5px; font-weight:700; opacity:.82; line-height:1; white-space:nowrap; }
+.axn-mk .mkb:active{ transform:scale(.94); }
+.axn-mk .mkb{ border:1px solid transparent; }
+.axn-mk .mkb.on{ box-shadow:0 0 0 2px #04231a, 0 0 0 4px #e4c987; }
+.axn-mk .m-P{ background:rgba(45,212,164,.18); color:#2dd4a4; } .axn-mk .m-A{ background:rgba(255,154,166,.17); color:#ff9aa6; }
+.axn-mk .m-T{ background:rgba(139,127,212,.26); color:#bdb5f2; } .axn-mk .m-L{ background:rgba(255,184,107,.17); color:#ffb86b; }
+.axn-mk .m-S{ background:rgba(240,160,247,.16); color:#f0a0f7; } .axn-mk .m-E{ background:rgba(94,234,212,.16); color:#5eead4; }
+.axn-mk .m-X{ background:rgba(91,157,255,.2); color:#93c5fd; } .axn-mk .m-N{ background:rgba(214,221,230,.1); color:#d6dde6; }
+.axn-mk .m-R,.axn-mk .m-C{ background:rgba(196,204,214,.1); color:#c4ccd6; }
+.axn-links{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:10px 16px 2px; }
+.axn-links::-webkit-scrollbar{ display:none; }
+.axn-l{ flex:none; height:32px; padding:0 12px; border-radius:999px; border:1px solid rgba(201,169,110,.32); background:rgba(3,27,19,.5);
+  color:#e4c987; font:700 12px/1 "Manrope",system-ui,sans-serif; cursor:pointer; transition:background .18s, transform .12s; }
+.axn-l:hover{ background:rgba(201,169,110,.14); }
+.axn-l:active{ transform:scale(.95); }
+.axn-tags>summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:7px; padding:3px 0; font-size:9.5px; font-weight:700;
+  letter-spacing:.14em; text-transform:uppercase; color:#e4c987; }
+.axn-tags>summary::-webkit-details-marker{ display:none; }
+.axn-tags>summary::after{ content:"›"; font-size:15px; letter-spacing:0; transition:transform .2s; }
+.axn-tags[open]>summary::after{ transform:rotate(90deg); }
+.axn-n:not(:empty){ min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:rgba(201,169,110,.22); color:#faf6ee; display:inline-grid; place-items:center; letter-spacing:0; }
+.axn-tags .chips{ margin-top:8px; gap:6px; }
+html.adm-skin .modal.axn .chips .chip{ font-size:12px; padding:5px 10px; min-height:0; }
+html.adm-skin .modal.axn .note{ margin:0; font-size:11.5px; padding:6px 10px; }
+html.adm-skin .modal.axn .modal-ft{ padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); gap:8px; }
+html.adm-skin .modal.axn .modal-ft .btn{ min-height:42px; flex:1; }
+@media (max-width:680px){
+  html.adm-skin .modal-scrim.axn-s{ align-items:flex-end; overflow:hidden; }
+  html.adm-skin .modal.axn{ width:100%; max-height:86vh; max-height:86dvh; margin:auto 0 0; display:flex; flex-direction:column; border-radius:22px 22px 0 0; }
+  html.adm-skin .modal.axn::before{ content:""; display:block; flex:none; width:38px; height:4px; border-radius:2px; background:rgba(250,246,238,.25); margin:8px auto 0; }
+  html.adm-skin .modal.axn #mForm{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  html.adm-skin .modal.axn .modal-bd{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  html.adm-skin .modal.axn .modal-hd{ padding-top:8px; }
+}
+@media (max-width:360px){
+  .axn-mk .mkb small{ display:none; }
+  .axn-mk .mkb{ height:40px; }
+}
