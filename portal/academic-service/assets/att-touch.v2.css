@@ -1,0 +1,176 @@
+/* Academic Service — att-touch.v2.css, with att-touch.v2.js (demo attendance only), 2026-12-09. Replaces att-touch.v1.css.
+   v2: hold-for-note (no callout), tabs that hide, the Batches grid and its day sheet, press animations.
+   v1: every mark on the phone bar, the compact Note sheet, the class-sheet links.
+   PUBLISHED FILES ARE IMMUTABLE — create att-touch.v3.css to change this. */
+
+/* ---- the phone bar: all the marks, two rows, no sideways swipe ---- */
+@media (max-width:760px){
+  .ax-dock{ padding:4px 10px 8px; }
+  .ax-dock .dm{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; overflow:visible; padding:0; flex:1; }
+  .ax-dock .mkb{ min-width:0; width:100%; height:36px; padding:0; font-size:13.5px; border-radius:11px; }
+  .ax-dock.nosel .mkb{ opacity:.5; }
+  .ax-dock .mkb:active{ transform:scale(.93); }
+}
+/* the chosen day's line: two rows on a phone, so the name is not cut */
+@media (max-width:760px){
+  html.adm-skin .ax-pick.slim{ flex-wrap:wrap; row-gap:6px; padding:8px 8px 8px 12px; }
+  .ax-pick.slim .sl-t{ flex:1 1 100%; }
+  .ax-pick.slim .sl-t b{ max-width:64%; }
+  .ax-pick.slim .sl-b{ flex:1 1 100%; min-width:0; overflow-x:auto; scrollbar-width:none; }
+  .ax-pick.slim .sl-b::-webkit-scrollbar{ display:none; }
+  .ax-pick.slim .sl-b .ax-pill{ flex:none; }
+  .ax-pick.slim .sl-b [data-act="att-row"]{ display:inline-flex; }
+  .ax-pick.slim .sl-b .ax-x{ margin-left:auto; flex:none; }
+}
+@media (min-width:540px) and (max-width:760px){
+  .ax-dock .dm{ grid-template-columns:repeat(11,minmax(0,1fr)); }
+}
+
+/* ---- the Note window: a compact sheet ---- */
+html.adm-skin .modal.axn{ max-width:540px; }
+html.adm-skin .modal.axn .modal-hd{ padding:14px 16px 10px; gap:8px; align-items:flex-start; }
+html.adm-skin .modal.axn .modal-hd h3{ display:flex; flex-direction:column; gap:3px; min-width:0; font-size:21px; line-height:1.15; }
+html.adm-skin .modal.axn .modal-hd h3 b{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.adm-skin .modal.axn .modal-hd h3 small{ font-family:"Manrope",system-ui,sans-serif; font-size:12px; font-weight:600; letter-spacing:0; color:rgba(250,246,238,.62);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.adm-skin .modal.axn .modal-bd{ padding:10px 16px 12px; display:flex; flex-direction:column; gap:10px; }
+html.adm-skin .modal.axn .field{ margin:0; }
+html.adm-skin .modal.axn .field>label{ font-size:9.5px; letter-spacing:.14em; margin-bottom:5px; }
+html.adm-skin .modal.axn .form-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; }
+html.adm-skin .modal.axn .form-grid>.span2,html.adm-skin .modal.axn .subx{ grid-column:1/-1; }
+html.adm-skin .modal.axn .input,html.adm-skin .modal.axn .select{ height:40px; min-height:40px; padding-top:0; padding-bottom:0; font-size:14px; border-radius:11px; }
+html.adm-skin .modal.axn .textarea{ min-height:56px; font-size:14px; border-radius:11px; }
+html.adm-skin .modal.axn .axn-kf>.select{ display:none; }
+.axn-mk{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.axn-mk .mkb{ height:46px; min-width:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  border-radius:12px; cursor:pointer; transition:transform .12s, box-shadow .2s; -webkit-tap-highlight-color:transparent; }
+.axn-mk .mkb b{ font-size:14px; line-height:1; }
+.axn-mk .mkb small{ font-size:9.5px; font-weight:700; opacity:.82; line-height:1; white-space:nowrap; }
+.axn-mk .mkb:active{ transform:scale(.94); }
+.axn-mk .mkb{ border:1px solid transparent; }
+.axn-mk .mkb.on{ box-shadow:0 0 0 2px #04231a, 0 0 0 4px #e4c987; }
+.axn-mk .m-P{ background:rgba(45,212,164,.18); color:#2dd4a4; } .axn-mk .m-A{ background:rgba(255,154,166,.17); color:#ff9aa6; }
+.axn-mk .m-T{ background:rgba(139,127,212,.26); color:#bdb5f2; } .axn-mk .m-L{ background:rgba(255,184,107,.17); color:#ffb86b; }
+.axn-mk .m-S{ background:rgba(240,160,247,.16); color:#f0a0f7; } .axn-mk .m-E{ background:rgba(94,234,212,.16); color:#5eead4; }
+.axn-mk .m-X{ background:rgba(91,157,255,.2); color:#93c5fd; } .axn-mk .m-N{ background:rgba(214,221,230,.1); color:#d6dde6; }
+.axn-mk .m-R,.axn-mk .m-C{ background:rgba(196,204,214,.1); color:#c4ccd6; }
+.axn-links{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:10px 16px 2px; }
+.axn-links::-webkit-scrollbar{ display:none; }
+.axn-l{ flex:none; height:32px; padding:0 12px; border-radius:999px; border:1px solid rgba(201,169,110,.32); background:rgba(3,27,19,.5);
+  color:#e4c987; font:700 12px/1 "Manrope",system-ui,sans-serif; cursor:pointer; transition:background .18s, transform .12s; }
+.axn-l:hover{ background:rgba(201,169,110,.14); }
+.axn-l:active{ transform:scale(.95); }
+.axn-tags>summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:7px; padding:3px 0; font-size:9.5px; font-weight:700;
+  letter-spacing:.14em; text-transform:uppercase; color:#e4c987; }
+.axn-tags>summary::-webkit-details-marker{ display:none; }
+.axn-tags>summary::after{ content:"›"; font-size:15px; letter-spacing:0; transition:transform .2s; }
+.axn-tags[open]>summary::after{ transform:rotate(90deg); }
+.axn-n:not(:empty){ min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:rgba(201,169,110,.22); color:#faf6ee; display:inline-grid; place-items:center; letter-spacing:0; }
+.axn-tags .chips{ margin-top:8px; gap:6px; }
+html.adm-skin .modal.axn .chips .chip{ font-size:12px; padding:5px 10px; min-height:0; }
+html.adm-skin .modal.axn .note{ margin:0; font-size:11.5px; padding:6px 10px; }
+html.adm-skin .modal.axn .modal-ft{ padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); gap:8px; }
+html.adm-skin .modal.axn .modal-ft .btn{ min-height:42px; flex:1; }
+@media (max-width:680px){
+  html.adm-skin .modal-scrim.axn-s{ align-items:flex-end; overflow:hidden; }
+  html.adm-skin .modal.axn{ width:100%; max-height:86vh; max-height:86dvh; margin:auto 0 0; display:flex; flex-direction:column; border-radius:22px 22px 0 0; }
+  html.adm-skin .modal.axn::before{ content:""; display:block; flex:none; width:38px; height:4px; border-radius:2px; background:rgba(250,246,238,.25); margin:8px auto 0; }
+  html.adm-skin .modal.axn #mForm{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  html.adm-skin .modal.axn .modal-bd{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  html.adm-skin .modal.axn .modal-hd{ padding-top:8px; }
+}
+@media (max-width:360px){
+  .axn-mk .mkb small{ display:none; }
+  .axn-mk .mkb{ height:40px; }
+}
+
+/* ---- v2: hold a day for its note — no text selection or phone menu ---- */
+#axGrid td.dc,.axb-g td{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+#axGrid td.dc.sel{ animation:axtPick .22s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes axtPick{ from{ transform:scale(.86); } to{ transform:none; } }
+
+/* ---- v2: tabs that hide on a tap on an empty spot ---- */
+.ax-tabs,.ax-dock{ transition:max-height .24s cubic-bezier(.2,.8,.2,1), opacity .18s, padding .24s, transform .24s cubic-bezier(.2,.8,.2,1); max-height:160px; }
+html.axt-zen .ax-tabs,html.axt-zen .ax-dock.nosel{ max-height:0; opacity:0; padding-top:0; padding-bottom:0; overflow:hidden; transform:translateY(24px); pointer-events:none; }
+
+/* ---- v2: a press animation on every button ---- */
+.ax button,.modal.axn button,.axb-sh button{ transition:transform .12s ease, background-color .18s, box-shadow .18s, filter .18s; }
+.ax button:not(:disabled):active,.modal.axn button:not(:disabled):active,.axb-sh button:not(:disabled):active{ transform:scale(.94); }
+
+/* ---- v2: Students | Batches ---- */
+.axb-sw{ flex:none; display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:rgba(3,27,19,.55); border:1px solid rgba(201,169,110,.22); }
+.axb-sw button{ height:32px; padding:0 13px; border-radius:999px; font:700 12.5px/1 "Manrope",system-ui,sans-serif; color:rgba(250,246,238,.7); background:none; border:0; cursor:pointer; }
+.axb-sw button.on{ background:linear-gradient(135deg,#e4c987,#c9a961); color:#1a1206; }
+html.axb-mode .ax-tools>*:not(.axb-sw){ display:none !important; }
+
+/* ---- v2: the batch grid ---- */
+.ax-scroll.axb{ padding:0 0 14px; }
+.axb-load{ display:grid; place-items:center; min-height:200px; }
+.axb-load i{ width:30px; height:30px; border-radius:50%; border:3px solid rgba(201,169,110,.2); border-top-color:#e4c987; animation:axtSpin .8s linear infinite; }
+@keyframes axtSpin{ to{ transform:rotate(360deg); } }
+.axb-chips{ position:sticky; left:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:12px 12px 4px; }
+.axb-chips::-webkit-scrollbar{ display:none; }
+.axb-chip{ flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:7px 12px; border-radius:12px; border:1px solid rgba(201,169,110,.22);
+  background:rgba(3,27,19,.45); color:#faf6ee; cursor:pointer; text-align:left; }
+.axb-chip b{ font:800 13px/1.1 "Manrope",system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.axb-chip small{ font-size:11px; color:rgba(250,246,238,.62); white-space:nowrap; }
+.axb-chip.on{ border-color:#e4c987; background:rgba(201,169,110,.16); box-shadow:inset 0 0 0 1px rgba(228,201,135,.4); }
+.axb-h{ position:sticky; left:0; padding:8px 14px 10px; max-width:100vw; box-sizing:border-box; }
+.axb-h>div{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.axb-h>div b{ font:800 18px/1.15 "Manrope",system-ui,sans-serif; letter-spacing:.01em; }
+.axb-h>div span{ font-size:14px; font-weight:700; color:#e4c987; }
+.axb-h>small{ display:block; margin-top:2px; font-size:12px; color:rgba(250,246,238,.6); }
+.axb-who{ display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:7px; font-size:11.5px; color:rgba(250,246,238,.75); }
+.axb-who span{ display:inline-flex; align-items:center; gap:5px; }
+.axb-who i{ font-style:normal; font-weight:800; font-size:10.5px; padding:1px 5px; border-radius:6px; background:rgba(201,169,110,.18); color:#e4c987; }
+.axb-g{ border-collapse:separate; border-spacing:0; font-size:12.5px; margin:0 0 0 0; }
+.axb-g th,.axb-g td{ height:34px; min-width:34px; text-align:center; border-bottom:1px solid rgba(255,255,255,.06); padding:0 2px; }
+.axb-g thead th{ position:sticky; top:0; z-index:2; background:#0a271d; height:38px; }
+.axb-g thead tr.axb-tr th,.axb-g thead tr.axb-tr td{ position:sticky; top:38px; z-index:2; background:#08221a; }
+.axb-g .axb-s{ position:sticky; left:0; z-index:3; min-width:128px; max-width:128px; text-align:left; padding:0 8px 0 12px; background:#0a271d;
+  border-right:1px solid rgba(201,169,110,.18); }
+.axb-g thead .axb-s{ z-index:4; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#e4c987; }
+.axb-g tbody .axb-s b{ display:block; font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.axb-g tbody .axb-s small{ display:block; font-size:10px; color:rgba(250,246,238,.45); }
+.axb-d b{ display:block; font-size:12px; line-height:1.1; }
+.axb-d i{ display:block; font-style:normal; font-size:9.5px; color:rgba(250,246,238,.5); }
+.axb-d.today{ background:#3a2f12 !important; color:#ffe6a6; }
+.axb-d.fut{ opacity:.6; }
+.axb-c{ font-weight:800; font-size:10.5px; cursor:pointer; }
+.axb-c.c-held{ color:#2dd4a4; } .axb-c.c-sub{ color:#93c5fd; } .axb-c.c-abs{ color:#ff9aa6; } .axb-c.c-off{ color:rgba(250,246,238,.4); }
+.axb-c.c-cov{ color:#93c5fd; opacity:.7; } .axb-c.c-none{ color:#fcd34d; } .axb-c.c-fut{ color:transparent; }
+.axb-c.c-held,.axb-c.c-sub,.axb-c.c-abs{ box-shadow:inset 0 -2px 0 currentColor; }
+.axb-m{ cursor:default; font-weight:800; }
+.axb-m[data-bx]{ cursor:pointer; }
+.axb-m.m-P{ background:rgba(45,212,164,.16); color:#2dd4a4; }
+.axb-m.m-A{ background:rgba(255,154,166,.15); color:#ff9aa6; }
+.axb-m.out{ background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.035) 5px 10px); }
+.axb-m.noc{ background:rgba(255,255,255,.025); }
+.axb-m.pz{ background:rgba(255,184,107,.07); }
+.axb-m.fut{ opacity:.35; }
+.axb-m[data-bx]:active{ filter:brightness(1.3); }
+.axb-t{ min-width:34px; font-weight:700; color:rgba(250,246,238,.7); }
+.axb-t.p{ color:#2dd4a4; } .axb-t.a{ color:#ff9aa6; }
+.axb-g tfoot td,.axb-g tfoot th{ font-weight:800; color:#e4c987; border-bottom:0; }
+.axb-foot{ position:sticky; left:0; margin:10px 14px 0; font-size:11.5px; color:rgba(250,246,238,.5); max-width:min(560px,calc(100vw - 40px)); }
+
+/* ---- v2: the day sheet of a batch class ---- */
+.axb-sh{ position:fixed; inset:0; z-index:90; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,0); transition:background .2s; }
+.axb-sh.in{ background:rgba(0,0,0,.5); }
+.axb-shin{ width:min(480px,100%); background:linear-gradient(180deg,#0f3a2c,#082a1f); border:1px solid rgba(201,169,110,.25); border-bottom:0; border-radius:22px 22px 0 0;
+  padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px)); transform:translateY(100%); transition:transform .24s cubic-bezier(.2,.8,.2,1); color:#faf6ee; }
+.axb-sh.in .axb-shin{ transform:none; }
+.axb-grab{ display:block; width:38px; height:4px; border-radius:2px; background:rgba(250,246,238,.25); margin:0 auto 10px; }
+.axb-shh b{ display:block; font:800 15px/1.2 "Manrope",system-ui,sans-serif; }
+.axb-shh small{ display:block; margin-top:2px; font-size:12px; color:rgba(250,246,238,.6); }
+.axb-sts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:14px 0 12px; }
+.axb-st{ height:44px; border-radius:13px; border:1px solid rgba(201,169,110,.22); background:rgba(3,27,19,.5); color:#faf6ee; font:700 13px/1 "Manrope",system-ui,sans-serif; cursor:pointer; }
+.axb-st:disabled{ opacity:.35; cursor:default; }
+.axb-st.s-held.on{ background:#2dd4a4; color:#04231a; border-color:#2dd4a4; }
+.axb-st.s-absent.on{ background:#ff9aa6; color:#3b0a0a; border-color:#ff9aa6; }
+.axb-st.s-off.on{ background:#faf6ee; color:#04231a; }
+.axb-st.s-clr{ color:rgba(250,246,238,.7); }
+.axb-subl{ display:flex; flex-direction:column; gap:6px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#e4c987; }
+.axb-subl select{ height:44px; border-radius:12px; border:1px solid rgba(201,169,110,.25); background:#04231a; color:#faf6ee; font:600 14px "Manrope",system-ui,sans-serif; padding:0 10px; letter-spacing:0; text-transform:none; }
+.axb-sh .axb-foot{ position:static; margin:12px 0 0; }
+@media (prefers-reduced-motion:reduce){ .axb-shin,.ax-tabs,.ax-dock,#axGrid td.dc.sel{ transition:none; animation:none; } }
