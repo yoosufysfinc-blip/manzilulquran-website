@@ -3078,27 +3078,8 @@ function revealRows(box){
 }
 
 /* ---------------- Touch ----------------
-   A ring opens from the exact point a finger lands on anything that can
-   be tapped. Feedback only: it never blocks or delays the tap. */
-(function(){
-  const TAPPABLE = "button, a[href], [role='tab'], .list-table tbody tr, select, .subj-chip, .sm-chk, .ntc-target, .times-toggle";
-  let rings = 0;
-  document.addEventListener("pointerdown", (e) => {
-    if(!motionOK() || rings > 4 || (e.button && e.button !== 0)) return;
-    if(e.target.closest("input, textarea")) return;
-    const t = e.target.closest(TAPPABLE);
-    if(!t || t.disabled) return;
-    const ring = document.createElement("span");
-    ring.className = "tap-ring";
-    ring.style.setProperty("--x", e.clientX + "px");
-    ring.style.setProperty("--y", e.clientY + "px");
-    document.body.appendChild(ring);
-    rings++;
-    const done = () => { if(ring.isConnected){ ring.remove(); rings--; } };
-    ring.addEventListener("animationend", done);
-    setTimeout(done, 900);
-  }, { capture: true, passive: true });
-})();
+   The liquid touch feedback lives in /assets/classes/touch.v1.js (it replaced the ring that opened
+   above the finger). */
 
 /* ---------------- Bottom sheets: pull down to close ----------------
    Phone only. The grab bar and the heading can be pulled down; past a
@@ -3178,6 +3159,8 @@ function toDateInput(v){
 <script src="/assets/classes/standalone.v1.js"></script>
 <script src="/assets/classes/focus.v2.js"></script>
 <script src="/assets/classes/csettings.v1.js"></script>
+<script src="/assets/classes/teachers-ux.v1.js"></script>
+<script src="/assets/classes/touch.v1.js"></script>
 <script src="/assets/classes/batches.v4.js"></script>
 <script src="/assets/classes/chat-admin.v2.js"></script>
 <script src="/assets/classes/demoseed.v1.js"></script>
