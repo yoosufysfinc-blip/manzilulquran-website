@@ -472,6 +472,11 @@ async function load(){
         // already showing it — otherwise a dead link looks alive.
         clearCache(token);
         showError('Link not valid', 'This class sheet link is not valid, or it may have been reset by the academy. Please ask for a new link.');
+      } else if(out.error === 'inactive'){
+        // Phase C: an inactive class sheet is closed for the student — the saved copy goes too.
+        clearCache(token);
+        $('signoutRow').hidden = true;
+        showError('Class sheet not active', (out.name ? 'Assalamu Alaikum ' + out.name + '. ' : '') + 'This class sheet is not active at the moment. Please contact the academy — the same link opens again once it is made active.');
       } else if(!cached){
         showError('Could not open', out.error || 'Something went wrong. Please try again in a moment.');
       }
@@ -866,7 +871,14 @@ function renderBatch(d){
   const left = (d.daysLeft === null || d.daysLeft === undefined) ? null : d.daysLeft;
   banner.classList.remove('show', 'warn');
 
-  if(d.grace){
+  // Phase C: on hold (paused, or access ended) — the page opens, with no join link
+  if(d.hold){
+    $('ovStatus').textContent = d.hold === 'paused' ? 'Paused' : 'Access ended' + (d.holdUntil ? ' · ' + fmtDate(d.holdUntil) : '');
+    banner.textContent = d.hold === 'paused'
+      ? 'Your place on this batch is paused, so there is no join link for now. Your study material and messages stay here. Please contact the academy to restart.'
+      : `Your access ended${d.holdUntil ? ' on ' + fmtDate(d.holdUntil) : ''}, so there is no join link for now. Your study material and messages stay here. Please contact the academy to renew — the join link comes back as soon as it is renewed.`;
+    banner.classList.add('show', 'warn');
+  } else if(d.grace){
     const more = (left !== null && d.graceDays) ? Math.max(0, Number(d.graceDays) + Number(left)) : 0;
     banner.textContent = d.paidUntil
       ? `Your access ended on ${fmtDate(d.paidUntil)}. You can still join ${more ? 'for ' + more + ' more day' + (more === 1 ? '' : 's') : 'for a few days'} — please contact the academy to renew.`
