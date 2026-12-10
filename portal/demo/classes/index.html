@@ -27,6 +27,11 @@
 <link rel="stylesheet" href="/assets/classes/sm-picker.v1.css" />
 <link rel="stylesheet" href="/assets/classes/focus.v3.css" />
 <link rel="stylesheet" href="/assets/classes/batches.v4.css" />
+<style>
+/* 2026-12-10: courses are names only (☰ → Courses) — no subject choices on the forms */
+#fSubjectsField,#bSubjectsField{display:none !important}
+.crs-row.crs-n{padding-top:10px;padding-bottom:10px}
+</style>
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i class="amb-gold"></i><i class="amb-jade"></i></div>
@@ -237,7 +242,7 @@
     </button>
     <button class="menu-item" id="coursesBtn" type="button" role="menuitem">
       <span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>
-      <span class="mi-txt"><b>Courses</b><small>Courses and their subjects</small></span>
+      <span class="mi-txt"><b>Courses</b><small>Course names for New class</small></span>
     </button>
     <button class="menu-item" id="settingsBtn" type="button" role="menuitem">
       <span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span>
@@ -541,8 +546,8 @@
   <div class="modal-backdrop" id="coursesModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>Courses &amp; <span class="accent">Subjects</span></h3>
-        <p>The course list the form offers, and the subjects under each one.</p>
+        <h3><span class="accent">Courses</span></h3>
+        <p>The course names New class offers. Tap a name to change it — it saves when you leave the box.</p>
       </div>
       <div class="modal-body">
         <div id="crsList"><div class="loading"><div class="loading-spin"></div><div>Loading courses…</div></div></div>
@@ -973,7 +978,8 @@ function collectSubjects(){
   return [...$("fSubjects").querySelectorAll("input:checked")].map(cb => cb.value);
 }
 
-/* ---------------- Courses manager ---------------- */
+/* ---------------- Courses manager (demo, 2026-12-10): course NAMES only — they feed New class's course list.
+   No subjects and no Save button here: a changed name saves when the box is left (or on Enter). ---------------- */
 function renderCourses(){
   if(!courses.length){
     $("crsList").innerHTML = '<div class="empty-state">No courses yet. Add the first one below.</div>';
@@ -981,23 +987,15 @@ function renderCourses(){
   }
   $("crsList").innerHTML = courses.map(c => {
     const used = classes.filter(x => (x["Course"] || "") === c.name).length;
-    return `<div class="crs-row${c.active ? '' : ' off'}" data-id="${c.courseId}">
+    return `<div class="crs-row crs-n${c.active ? '' : ' off'}" data-id="${c.courseId}">
       <div class="crs-top">
-        <input type="text" class="crs-name" value="${escapeHtml(c.name)}" />
+        <input type="text" class="crs-name" value="${escapeHtml(c.name)}" aria-label="Course name" enterkeyhint="done" />
         <span class="crs-used">${used} student${used === 1 ? '' : 's'}</span>
-        <button class="crs-toggle" data-act="toggle" title="${c.active ? 'Switch off' : 'Switch on'}">${c.active ? 'On' : 'Off'}</button>
-      </div>
-      <div class="crs-subs">
-        ${(c.subjects || []).map(sb => `<span class="crs-sub">${escapeHtml(sb)}<b data-act="delsub" data-sub="${escapeHtml(sb)}">&times;</b></span>`).join("")}
-        <input type="text" class="crs-subadd" placeholder="+ subject" />
-      </div>
-      <div class="crs-actions">
-        <button class="btn-outline crs-save" data-act="save">Save</button>
+        <button class="crs-toggle" data-act="toggle" title="${c.active ? 'Shown in New class — tap to hide' : 'Hidden from New class — tap to show'}">${c.active ? 'On' : 'Off'}</button>
       </div>
     </div>`;
   }).join("");
 }
-
 async function saveCourse(courseId, name, subjects, active){
   return await saveCourseApi({
     courseId: courseId || "",
@@ -1034,69 +1032,55 @@ $("crsList").addEventListener("click", async (e) => {
   const id = row.dataset.id;
   const course = courses.find(c => c.courseId === id);
   if(!course) return;
-
   const act = (e.target.closest("[data-act]") || { dataset: {} }).dataset.act;
-  const subs = [...row.querySelectorAll(".crs-sub")].map(x => x.childNodes[0].nodeValue.trim());
-
-  if(act === "delsub"){
-    e.target.closest(".crs-sub").remove();
-    return;                      // removed on screen; Save writes it
-  }
-  if(act === "toggle"){
-    const used = classes.filter(x => (x["Course"] || "") === course.name).length;
-    if(course.active && used){
-      askConfirm("Switch off this course?",
-        `${used} student${used === 1 ? ' is' : 's are'} on ${course.name}. They keep it — it just stops being offered for new sheets.`,
-        async () => {
-          const out = await saveCourse(id, course.name, course.subjects, false);
-          if(out.result !== "success") return toast(out.error || "Could not switch it off", true);
-          await loadCourses(); renderCourses(); toast("Course switched off");
-        });
-      return;
-    }
-    const out = await saveCourse(id, course.name, course.subjects, !course.active);
-    if(out.result !== "success") return toast(out.error || "Could not change it", true);
-    await loadCourses(); renderCourses();
+  if(act !== "toggle") return;
+  const used = classes.filter(x => (x["Course"] || "") === course.name).length;
+  if(course.active && used){
+    askConfirm("Hide this course?",
+      `${used} student${used === 1 ? ' is' : 's are'} on ${course.name}. They keep it — New class just stops offering it.`,
+      async () => {
+        const out = await saveCourse(id, course.name, course.subjects || [], false);
+        if(out.result !== "success") return toast(out.error || "Could not change it", true);
+        await loadCourses(); renderCourses(); toast("Course hidden from New class");
+      });
     return;
   }
-  if(act === "save"){
-    const name = (row.querySelector(".crs-name").value || "").trim();
-    if(!name) return toast("A course needs a name", true);
-
-    const pending = (row.querySelector(".crs-subadd").value || "").trim();
-    const all = pending ? subs.concat([pending]) : subs;
-
-    const renaming = (name !== course.name);
-    const used = classes.filter(x => (x["Course"] || "") === course.name).length;
-
-    const go = async () => {
-      const out = await saveCourse(id, name, all, course.active);
-      if(out.result !== "success") return toast(out.error || "Could not save", true);
+  const out = await saveCourse(id, course.name, course.subjects || [], !course.active);
+  if(out.result !== "success") return toast(out.error || "Could not change it", true);
+  await loadCourses(); renderCourses();
+});
+/* a changed name saves when the box is left (Enter leaves it); a name in use asks first */
+let crsBusy = false;
+async function crsRename(inp){
+  const row = inp.closest(".crs-row"); if(!row || crsBusy) return;
+  const course = courses.find(c => c.courseId === row.dataset.id); if(!course) return;
+  const name = (inp.value || "").trim();
+  if(name === course.name) return;
+  if(!name){ inp.value = course.name; return toast("A course needs a name", true); }
+  if(courses.some(c => c.courseId !== course.courseId && String(c.name).trim().toLowerCase() === name.toLowerCase())){ inp.value = course.name; return toast("There is already a course with that name", true); }
+  const used = classes.filter(x => (x["Course"] || "") === course.name).length;
+  const go = async () => {
+    crsBusy = true;
+    try{
+      const out = await saveCourse(course.courseId, name, course.subjects || [], course.active);
+      if(out.result !== "success"){ inp.value = course.name; return toast(out.error || "Could not save", true); }
       await loadCourses(); renderCourses();
       if(out.renamed) await loadClasses();
-      toast(out.renamed ? `Saved — ${out.renamed} class sheet${out.renamed === 1 ? '' : 's'} updated` : "Saved");
-    };
-
-    if(renaming && used){
-      askConfirm("Rename this course?",
-        `${used} class sheet${used === 1 ? '' : 's'} will be updated from "${course.name}" to "${name}".`, go);
-      return;
-    }
-    await go();
+      toast(out.renamed ? `Renamed — ${out.renamed} class sheet${out.renamed === 1 ? '' : 's'} updated` : "Renamed");
+    } finally { crsBusy = false; }
+  };
+  if(used){
+    const cb = $("confirmCancelBtn"), prev = cb.onclick;
+    cb.onclick = () => { inp.value = course.name; cb.onclick = prev; prev && prev(); };
+    askConfirm("Rename this course?", `${used} class sheet${used === 1 ? '' : 's'} will be updated from "${course.name}" to "${name}".`, async () => { cb.onclick = prev; await go(); });
+    return;
   }
-});
-
-/* Enter adds a subject without leaving the keyboard. */
+  await go();
+}
+$("crsList").addEventListener("change", (e) => { if(e.target.classList.contains("crs-name")) crsRename(e.target); });
 $("crsList").addEventListener("keydown", (e) => {
-  if(e.key !== "Enter" || !e.target.classList.contains("crs-subadd")) return;
-  e.preventDefault();
-  const val = (e.target.value || "").trim();
-  if(!val) return;
-  const chip = document.createElement("span");
-  chip.className = "crs-sub";
-  chip.innerHTML = `${escapeHtml(val)}<b data-act="delsub" data-sub="${escapeHtml(val)}">&times;</b>`;
-  e.target.parentNode.insertBefore(chip, e.target);
-  e.target.value = "";
+  if(e.key === "Enter" && e.target.classList.contains("crs-name")){ e.preventDefault(); e.target.blur(); }
+  if(e.key === "Escape" && e.target.classList.contains("crs-name")){ const c = courses.find(x => x.courseId === e.target.closest(".crs-row").dataset.id); if(c) e.target.value = c.name; e.target.blur(); }
 });
 
 $("fCourse").addEventListener("change", () => buildSubjects([]));
@@ -1953,7 +1937,7 @@ function liveEntries(){
       name: c["Student Name"] || "—",
       sub: [c["Student ID"], c["Course"]].filter(Boolean).join(" · "),
       kind: "class",
-      classTime: c["Class Time"] || "",
+      classTime: liveTimeOf(c),                          /* today's time — a class can have another time on some days */
       calendars: c.calendars || []
     });
   });
@@ -1971,6 +1955,15 @@ function liveEntries(){
   });
 
   return entries;
+}
+
+/* 2026-12-10: a class's time TODAY (times.v1.js) — e.g. 7:00 PM, but 7:30 PM on Fridays */
+function liveTimeOf(c){
+  try{
+    const A = window.TA_API, p = A && A.planOfSheet ? A.planOfSheet(c) : null;
+    if(p && window.MQTimes){ const t = MQTimes.on(p, istTodayISO()); if(t) return t; }
+  }catch(e){}
+  return c["Class Time"] || "";
 }
 
 /* Older servers send a batch's calendars as a number. Fetch the real list
@@ -3150,17 +3143,18 @@ function toDateInput(v){
   return d.toISOString().slice(0,10);
 }
 </script>
-<script src="/assets/classes/chat.v7.js"></script>
-<script src="/assets/classes/teachers-admin.v19.js"></script>
+<script src="/assets/classes/chat.v8.js"></script>
+<script src="/assets/classes/times.v1.js"></script>
+<script src="/assets/classes/teachers-admin.v20.js"></script>
 <script src="/assets/classes/calsync.v1.js"></script>
-<script src="/assets/classes/newclass.v8.js"></script>
+<script src="/assets/classes/newclass.v9.js"></script>
 <script src="/assets/classes/newteacher.v2.js"></script>
 <script src="/assets/classes/motion.v1.js"></script>
 <script src="/assets/classes/standalone.v1.js"></script>
-<script src="/assets/classes/focus.v3.js"></script>
+<script src="/assets/classes/focus.v4.js"></script>
 <script src="/assets/classes/csettings.v1.js"></script>
 <script src="/assets/classes/extra.v1.js"></script>
-<script src="/assets/classes/teachers-ux.v2.js"></script>
+<script src="/assets/classes/teachers-ux.v3.js"></script>
 <script src="/assets/classes/touch.v1.js"></script>
 <script src="/assets/classes/batches.v4.js"></script>
 <script src="/assets/classes/chat-admin.v2.js"></script>
