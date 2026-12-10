@@ -1,0 +1,54 @@
+/* Academic Service — att-extra.v1.css, with att-extra.v1.js (demo attendance only), 2026-12-10.
+   Make-ups (gold frame), extra classes (dashed gold frame), missed days that were made up (gold dot), the two new
+   totals, and the plain Make-ups list.
+   PUBLISHED FILES ARE IMMUTABLE — create att-extra.v2.css to change this. */
+
+/* ---- the days ---- */
+#axGrid td.dc.axe-rc{ outline:2px solid #e4c987; outline-offset:-4px; }
+#axGrid td.dc.axe-ex{ outline:2px dashed #e4c987; outline-offset:-4px; }
+#axGrid td.dc.axe-mu{ background-image:radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #e4c987 0 2.6px, transparent 3.2px); }
+#axGrid td.dc.axe-mu .mk{ opacity:.62; }
+#axGrid td.dc.hol.axe-rc,#axGrid td.dc.hol.axe-ex,#axGrid td.dc.off.axe-rc,#axGrid td.dc.off.axe-ex{ background-image:none; }
+#axGrid td.dc.hol.axe-rc .mk,#axGrid td.dc.hol.axe-ex .mk{ opacity:1; }
+
+/* ---- the totals: Made up, Extra ---- */
+.ax-g td.tot.axe-n{ color:rgba(250,246,238,.25); }
+.ax-g td.tot.axe-n.on{ color:#e4c987; }
+.ax-g td.tot.axe-n.x.on{ color:#e4c987; text-decoration:underline dashed rgba(228,201,135,.6); text-underline-offset:3px; }
+.ax-g th.tot.axe-th{ color:#e4c987; }
+
+/* ---- Make-ups: one plain list ---- */
+.axe-tab .ax-sub{ margin-bottom:10px; }
+.axe-list{ display:flex; flex-direction:column; gap:6px; max-width:760px; margin:0 auto; }
+.axe-g{ margin:14px 4px 4px; font-size:10.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#e4c987; }
+.axe-g:first-child{ margin-top:4px; }
+.axe-r{ display:flex; align-items:center; gap:10px; min-width:0; padding:10px 10px 10px 12px; border-radius:14px; background:rgba(255,255,255,.035);
+  border:1px solid rgba(201,169,110,.14); animation:axeIn .3s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i,0) * 22ms); }
+@keyframes axeIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+.axe-r.late{ border-color:rgba(255,154,166,.35); }
+.axe-k{ flex:none; width:8px; height:8px; border-radius:50%; background:#bdb5f2; box-shadow:0 0 0 3px rgba(189,181,242,.16); }
+.axe-k.s{ background:#ff9aa6; box-shadow:0 0 0 3px rgba(255,154,166,.14); }
+.axe-k.ok{ background:#e4c987; box-shadow:0 0 0 3px rgba(228,201,135,.16); }
+.axe-k.x{ background:transparent; border:2px dashed #e4c987; width:10px; height:10px; box-shadow:none; }
+.axe-i{ flex:1; min-width:0; }
+.axe-i b{ display:block; font:700 14px/1.25 "Manrope",system-ui,sans-serif; color:#faf6ee; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.axe-i small{ display:block; margin-top:2px; font-size:11.5px; color:rgba(250,246,238,.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.axe-d{ position:relative; flex:none; display:inline-flex; align-items:center; height:34px; padding:0 11px; border-radius:999px; cursor:pointer;
+  border:1px dashed rgba(228,201,135,.45); color:#e4c987; font:700 12px/1 "Manrope",system-ui,sans-serif; white-space:nowrap; overflow:hidden; }
+.axe-d.on{ border-style:solid; background:rgba(228,201,135,.12); }
+.axe-r.late .axe-d{ color:#ff9aa6; border-color:rgba(255,154,166,.45); background:rgba(255,154,166,.08); }
+.axe-d input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; font-size:16px; }
+.axe-d input::-webkit-calendar-picker-indicator{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.axe-h{ flex:none; height:34px; padding:0 14px; border-radius:999px; border:0; cursor:pointer; background:linear-gradient(135deg,#e4c987,#c9a961); color:#1a1206;
+  font:800 12.5px/1 "Manrope",system-ui,sans-serif; transition:transform .12s, opacity .2s; }
+.axe-h:disabled{ opacity:.28; cursor:default; }
+.axe-h:not(:disabled):active{ transform:scale(.94); }
+.axe-ok{ flex:none; font:700 12px/1 "Manrope",system-ui,sans-serif; color:#e4c987; white-space:nowrap; }
+.axe-r.done,.axe-r.ex{ padding-top:8px; padding-bottom:8px; background:rgba(255,255,255,.02); }
+@media (max-width:420px){
+  .axe-r{ flex-wrap:wrap; row-gap:8px; }
+  .axe-i{ flex-basis:calc(100% - 30px); }
+  .axe-d{ margin-left:18px; }
+  .axe-r.done .axe-i,.axe-r.ex .axe-i{ flex-basis:auto; }
+}
+@media (prefers-reduced-motion:reduce){ .axe-r{ animation:none; } }
