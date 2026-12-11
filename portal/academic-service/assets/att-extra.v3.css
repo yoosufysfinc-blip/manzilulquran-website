@@ -1,0 +1,6 @@
+/* Academic Service — att-extra.v3.css, with att-extra.v3.js (demo attendance only), 2026-12-11. Replaces att-extra.v2.css.
+   An extra class (marked on a day with no class) has a thin dashed frame. No make-ups.
+   PUBLISHED FILES ARE IMMUTABLE — create att-extra.v4.css to change this. */
+#axGrid td.dc.axe-ex{ outline:1.5px dashed rgba(228,201,135,.85); outline-offset:-4px; }
+#axGrid td.dc.hol.axe-ex,#axGrid td.dc.off.axe-ex,#axGrid td.dc.out.axe-ex{ background-image:none; }
+#axGrid td.dc.hol.axe-ex .mk,#axGrid td.dc.off.axe-ex .mk,#axGrid td.dc.out.axe-ex .mk{ opacity:1; }
