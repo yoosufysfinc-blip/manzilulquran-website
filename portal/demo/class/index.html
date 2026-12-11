@@ -115,7 +115,7 @@
             <h2 class="ha-title" id="haTitle">Hifz Learning App</h2>
             <p class="ha-sub">Learn your lesson ayah by ayah — read it, memorise it part by part, join the parts, then recite them all together.</p>
           </div>
-          <a class="ha-open" id="haOpen" target="_blank" rel="noopener">
+          <a class="ha-open" id="haOpen" data-inview="1" data-title="Hifz Learning app">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
             Open the app
           </a>
@@ -217,11 +217,11 @@
             <div class="hifz-crest"><img src="/logo.png" alt="ManzilulQuran" onerror="this.replaceWith(document.createTextNode('🕮'))"></div>
             <h3 class="hifz-title">Daily Hifz Report</h3>
             <p class="hifz-sub">Your live memorisation record — daily lessons, revision, portions memorised and juz progress, updated by the academy.</p>
-            <a class="hifz-open" id="hifzBtn" target="_blank" rel="noopener">
+            <a class="hifz-open" id="hifzBtn" data-inview="1" data-title="Hifz report">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               Open my Hifz Report
             </a>
-            <p class="hifz-note">Opens in a new tab · your personal report</p>
+            <p class="hifz-note">Opens right here · your personal report</p>
           </div>
         </div>
 
@@ -303,7 +303,8 @@ window.MQ_SUPABASE_PREFIX = "clsdemo_";
 <script src="/assets/classes/catalog.v3.js"></script>
 <script src="/assets/classes/notices.v1.js"></script>
 <script src="/assets/classes/pen.v2.js"></script>
-<script src="/assets/classes/chat.v8.js"></script>
+<script src="/assets/classes/inview.v1.js"></script>
+<script src="/assets/classes/chat.v9.js"></script>
 <script src="/assets/classes/chat-student.v5.js"></script>
 <script>
 /* =================================================================
