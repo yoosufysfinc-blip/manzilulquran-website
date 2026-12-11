@@ -1,0 +1,33 @@
+/* Academic Service — att-extra.v4.css, with att-extra.v4.js (demo attendance only), 2026-12-11. Replaces att-extra.v3.css.
+   An extra class (marked on a day with no class) has a thin dashed frame. No make-ups.
+   v4: the totals each on their own (Att. · Extra · Abs-S · Abs-T · Sub · Leave · % · Days); the picked day and its
+   date glow softly instead of a thick ring and underline; Sub from the marks shows only the substitute's details.
+   PUBLISHED FILES ARE IMMUTABLE — create att-extra.v5.css to change this. */
+#axGrid td.dc.axe-ex{ outline:1.5px dashed rgba(228,201,135,.85); outline-offset:-4px; }
+#axGrid td.dc.hol.axe-ex,#axGrid td.dc.off.axe-ex,#axGrid td.dc.out.axe-ex{ background-image:none; }
+#axGrid td.dc.hol.axe-ex .mk,#axGrid td.dc.off.axe-ex .mk,#axGrid td.dc.out.axe-ex .mk{ opacity:1; }
+
+/* the totals */
+.ax-g td.tot.axt-att{ color:var(--P); }
+.ax-g td.tot.axt-ex{ color:#e4c987; font-weight:600; }
+.ax-g td.tot.axt-a{ color:var(--A); }
+.ax-g td.tot.axt-t{ color:var(--T); }
+.ax-g td.tot.axt-s{ color:var(--S); }
+.ax-g td.tot.axt-l{ color:var(--L); }
+.ax-g td.tot.axt-days{ color:var(--ink,#faf6ee); box-shadow:inset 1px 0 0 rgba(228,201,135,.22); }
+.ax-g th.tot.axt-days{ box-shadow:inset 1px 0 0 rgba(228,201,135,.22); color:#e4c987; }
+
+/* the picked day: a soft glow, not a thick ring */
+html #axGrid tbody td.dc.sel,html #axGrid tbody tr.axv-on > td.dc.sel.sel{ outline:none;
+  box-shadow:inset 0 0 0 1px rgba(255,227,154,.55), inset 0 0 14px 2px rgba(255,227,154,.28), 0 0 16px 3px rgba(255,227,154,.22), inset 0 0 0 999px rgba(255,227,154,.12); }
+/* its date: a smudged glow at the foot, not an underline */
+html .ax-g thead th.dh.axv-col{ box-shadow:inset 0 -14px 16px -14px rgba(228,201,135,.75), 0 6px 16px -6px rgba(228,201,135,.35);
+  background-image:linear-gradient(rgba(228,201,135,.12),rgba(228,201,135,.12)); }
+html .ax-g thead th.dh.today.axv-col{ box-shadow:inset 0 -14px 16px -14px rgba(3,27,19,.7), 0 6px 16px -6px rgba(228,201,135,.4); }
+
+/* Sub from the marks: only the substitute's details and a note */
+.modal.axs-only .axn-links,.modal.axs-only .axn-kf,.modal.axs-only .axs-hide,.modal.axs-only .field:has(> details.axn-tags){ display:none !important; }
+.modal.axs-only .axs-h{ display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:10px 12px; border-radius:14px;
+  background:var(--S-bg,#3F1544); border:1px solid rgba(240,160,247,.28); }
+.modal.axs-only .axs-h i{ font-style:normal; font-weight:800; font-size:13px; padding:3px 10px; border-radius:999px; color:var(--S,#F0A0F7); background:rgba(240,160,247,.12); }
+.modal.axs-only .axs-h span{ font-size:13px; color:var(--ink-2,rgba(250,246,238,.8)); }
