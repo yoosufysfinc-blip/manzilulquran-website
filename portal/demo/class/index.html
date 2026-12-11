@@ -725,6 +725,51 @@ html[data-theme="light"] .mq3-lb,html[data-theme="light"] .mq3-hbtn,html[data-th
   --q-text:#0d1733;--q-dim:#55607d;--q-faint:#8d96b0;--q-em:#2d6be3;--q-em2:#2459c4;
   --q-me:#d9e6ff;--q-them:#ffffff;--q-gold:#a7843a;--q-read:#2d6be3}
 
+
+/* ---------- What may change: the class time and the study material, gently marked (2026-12-11) ---------- */
+.drow.hl{margin:4px -10px;padding:12px 10px;border-radius:12px;border-bottom-color:transparent;
+  background:linear-gradient(90deg,var(--gold-soft),transparent 88%);box-shadow:inset 3px 0 0 var(--gold)}
+.drow.hl .dlabel{color:var(--gold);font-weight:700}
+.drow.hl .dval{font-weight:800;text-align:right}
+.drow.hl .dval small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:3px}
+.upd{display:inline-flex;align-items:center;gap:5px;vertical-align:2px;margin-left:6px;padding:3px 8px 3px 7px;border-radius:999px;white-space:nowrap;
+  font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1;color:var(--gold);background:var(--gold-soft);
+  border:1px solid color-mix(in srgb,var(--gold) 38%,transparent)}
+.upd::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:updBlink 1.8s ease-in-out infinite}
+@keyframes updBlink{50%{opacity:.3}}
+.tile.hl-sm{border-color:color-mix(in srgb,var(--gold) 34%,var(--line))}
+.tile.hl-sm .tile-ico{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent)}
+.tile .upd{position:absolute;top:12px;right:12px;margin:0}
+.book .sm-sub{color:var(--gold)}
+.sm-upd{display:flex;gap:10px;align-items:center;margin:0 2px 12px;padding:10px 12px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.4;
+  background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
+.sm-upd .upd{margin:0;flex:none}
+.tab .tab-dot.gold{background:var(--gold)}
+.today-line .upd{font-size:9.5px}
+
+/* ---------- Hifz opens over the whole sheet; Back returns to it (2026-12-11) ---------- */
+.hifz-back{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:13px;background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.hifz-back svg{width:20px;height:20px}
+.hifz-top .hifz-tt{display:flex;align-items:center;gap:10px;min-width:0}
+body.on-hifz{overflow:hidden}
+/* an animated (transformed) parent would hold the full-screen Hifz inside it — the sheet's opening animation is done by then */
+body.on-hifz .state.show,body.hz-was .state.show{animation:none}
+body.on-hifz .appbar,body.on-hifz .tabs,body.on-hifz .ntc-ticker{display:none !important}
+body.on-hifz #panel-hifz.show{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:var(--bg);
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));animation:hzIn .36s var(--ease) both}
+body.on-hifz #panel-hifz.closing{animation:hzOut .22s ease-in both}
+@keyframes hzIn{from{opacity:0;transform:translate3d(0,24px,0) scale(.985)}}
+@keyframes hzOut{to{opacity:0;transform:translate3d(0,18px,0)}}
+body.on-hifz #panel-hifz .hifz-top{margin:0 0 10px}
+body.on-hifz #panel-hifz .hifz-seg{margin-bottom:10px}
+body.on-hifz #panel-hifz .hifz-frame-wrap{flex:1;min-height:0;height:auto;border-radius:16px}
+
+/* ---------- The admin's own phone: a preview, or testing as the student (2026-12-11) ---------- */
+.admin-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;font-size:12.5px;font-weight:600;line-height:1.4;
+  background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text)}
+.admin-bar span{flex:1;min-width:0}
+.admin-bar b{font-weight:800}
+.admin-bar button{flex:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:12px;background:var(--accent);color:var(--accent-ink);border:0}
 </style>
 </head>
 <body>
@@ -993,7 +1038,11 @@ html[data-theme="light"] .mq3-lb,html[data-theme="light"] .mq3-hbtn,html[data-th
         <!-- ===== HIFZ (report + learning app, inside the sheet) ===== -->
         <div class="tab-panel" id="panel-hifz">
           <div class="hifz-top">
-            <h2 id="hifzHead">Hifz</h2>
+            <div class="hifz-tt">
+              <button type="button" class="hifz-back" id="hifzBack" aria-label="Back to the class sheet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <h2 id="hifzHead">Hifz</h2>
+            </div>
           </div>
           <div class="seg hifz-seg" id="hifzSeg" hidden>
             <button type="button" data-hv="report">
@@ -1028,7 +1077,7 @@ html[data-theme="light"] .mq3-lb,html[data-theme="light"] .mq3-hbtn,html[data-th
     </button>
     <button class="tab" data-tab="material" id="tabMaterial" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      <span class="lb">Lessons</span>
+      <span class="lb">Lessons</span><span class="tab-dot gold" id="tabMaterialDot" hidden></span>
     </button>
     <button class="tab" data-tab="chat" id="tabChat" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>
@@ -1120,13 +1169,18 @@ function showError(title, text){
 }
 
 /* ---------------- Tabs ---------------- */
+let lastTab = 'overview', hifzPushed = false;
 function activateTab(name){
+  if(name !== 'hifz' && name !== 'board') lastTab = name;
+  if(name === 'hifz' && !hifzPushed){ try{ history.pushState({ mqHifz: 1 }, ''); hifzPushed = true; }catch(e){} }
+  if(name === 'material') smSeen();
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('show'));
   const panel = $('panel-' + name);
   if(panel) panel.classList.add('show');
   if(name !== 'board') window.scrollTo(0, 0);
   if(name === 'calendar') setTimeout(scrollCalToToday, 60);
+  if(name === 'hifz') document.body.classList.add('hz-was');
   document.body.classList.toggle('on-hifz', name === 'hifz');
   if(name === 'hifz') paintHifz(true);
 }
@@ -1288,9 +1342,10 @@ async function load(){
 
   shareToken = token;
   focusDate = (params.get('d') || '').trim();
+  paintAdminBar();
 
-  // 1. Paint from cache immediately, if we have one.
-  const cached = readCache(token);
+  // 1. Paint from cache immediately, if we have one (not while the admin tests the student's sign-in).
+  const cached = adminHere() && asStudent(token) && !studentSession(token) ? null : readCache(token);
   if(cached){
     render(cached.data);
     showState('stateSheet');
@@ -1299,7 +1354,7 @@ async function load(){
 
   // 2. Always re-check with the server.
   try{
-    const out = await fetchClass(token);
+    const out = await openSheet(token);
 
     if(out.result === 'login'){
       showSignin(out);
@@ -1346,6 +1401,36 @@ async function load(){
     }
   }
 }
+
+/* ---------------- The admin's own phone ----------------
+   A phone signed in as the admin opens a student's sheet as a preview: the student sign-in and the
+   student's chat are skipped (the chat needs the student's sign-in). "Open as the student" tries the
+   sheet the student's way on this phone (this tab only); "Admin preview" goes back. */
+function asStudentKey(t){ return 'mq_as_student_' + t; }
+function asStudent(t){ try{ return sessionStorage.getItem(asStudentKey(t)) === '1'; }catch(e){ return false; } }
+function adminHere(){ try{ return typeof mqAdminSignedIn === 'function' && !!mqAdminSignedIn(); }catch(e){ return false; } }
+async function openSheet(token){
+  if(adminHere() && asStudent(token)){
+    const out = await mqRpc('sopen', { p_token: token, p_session: studentSession(token) });
+    if(out && out.result === 'login'){ dropStudentSession(token); clearCache(token); }
+    return out;
+  }
+  return fetchClass(token);
+}
+function paintAdminBar(){
+  let bar = $('adminBar');
+  if(!(adminHere() && shareToken)){ if(bar) bar.remove(); return; }
+  if(!bar){ bar = document.createElement('div'); bar.id = 'adminBar'; bar.className = 'admin-bar'; const st = document.querySelector('.stage'); st.insertBefore(bar, st.firstChild); }
+  bar.innerHTML = asStudent(shareToken)
+    ? '<span><b>Testing as the student</b> — sign-in and chat as the student sees them.</span><button type="button" data-ab="admin">Admin view</button>'
+    : '<span><b>Admin preview</b> — sign-in and the student\'s chat are skipped on your phone.</span><button type="button" data-ab="student">Test as student</button>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ab]'); if(!b) return;
+  try{ if(b.dataset.ab === 'student') sessionStorage.setItem(asStudentKey(shareToken), '1'); else sessionStorage.removeItem(asStudentKey(shareToken)); }catch(x){}
+  clearCache(shareToken);
+  location.reload();
+});
 
 /* ---------------- Individual sign-in (phone + date of birth) ---------------- */
 const SIGNIN_ERRORS = {
@@ -1469,6 +1554,24 @@ $('hifzSeg').querySelectorAll('button').forEach(b => b.addEventListener('click',
   hifzView = b.dataset.hv;
   paintHifz(true);
 }));
+/* Back (the button, the phone's back, or Escape) closes the full-screen Hifz and returns to the sheet.
+   It stays on this page: no new page opens and the address does not change. */
+function closeHifz(){
+  if(!document.body.classList.contains('on-hifz')) return;
+  if(hifzPushed){ history.back(); return; }
+  leaveHifz();
+}
+function leaveHifz(){
+  const p = $('panel-hifz');
+  p.classList.add('closing');
+  setTimeout(() => { p.classList.remove('closing'); activateTab(lastTab || 'overview'); }, 200);
+}
+window.addEventListener('popstate', () => {
+  if(hifzPushed && document.body.classList.contains('on-hifz')){ hifzPushed = false; leaveHifz(); }
+  else hifzPushed = false;
+});
+$('hifzBack').addEventListener('click', closeHifz);
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.body.classList.contains('on-hifz')) closeHifz(); });
 function openHifz(view){
   if(view && hifzUrl(view)) hifzView = view;
   const tab = document.querySelector('.tab[data-tab="hifz"]');
@@ -1517,6 +1620,7 @@ function renderStudyMaterial(raw){
     (many ? `<div class="shelf-tools"><label class="shelf-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="shelfFind" placeholder="Find a book" autocomplete="off"></label></div>` : '') +
+    (changeInfo().sm ? `<div class="sm-upd"><span class="upd">Updated</span><span>Your study material changed on ${escapeHtml(fmtDate(new Date(Date.parse(changeInfo().smAt))))}.</span></div>` : '') +
     `<div class="shelf-count">${list.length} book${list.length > 1 ? 's' : ''}</div>
      <div class="shelf" id="shelf">${rows}</div>
      <div class="shelf-none" id="shelfNone">No book with that name.</div>
@@ -1624,6 +1728,7 @@ function afterRender(d){
   else plan.hidden = true;
 
   $('tileMaterial').hidden = $('tabMaterial').hidden;
+  paintChanges();
   $('tileHifz').hidden     = $('tabHifz').hidden;
   syncChatTile();
   layoutTiles();
@@ -1806,7 +1911,8 @@ function renderBatchView(d){
   PLAN = d.teacher ? null : {
     teacher: d.teacherName || '', time: d.classTime || '', minutes: +d.minutes || 0,
     days: Array.isArray(d.days) ? d.days : [], times: {},
-    covers: Array.isArray(d.covers) ? d.covers : [], offDays: Array.isArray(d.offDays) ? d.offDays : []
+    covers: Array.isArray(d.covers) ? d.covers : [], offDays: Array.isArray(d.offDays) ? d.offDays : [],
+    timeChangedAt: d.timeChangedAt || '', timeWas: d.timeWas || '', smChangedAt: d.smChangedAt || ''
   };
   HOLS = Array.isArray(d.holidays) ? d.holidays : [];
   document.title = `${studentNameCache} · Class Sheet · ManzilulQuran`;
@@ -1964,6 +2070,23 @@ function renderPlanBanner(){
   b.classList.toggle('show', !!html);
 }
 
+/* What changed lately (the server stamps it: clsdemo-sheet-v2.sql): the time for 10 days; the study material
+   until the student opens Lessons (the note in Lessons stays for 10 days) */
+function recentTs(ts, days){ const t = Date.parse(ts || ''); return !isNaN(t) && Date.now() - t < (days || 10) * 86400000 && Date.now() - t > -86400000; }
+function changeInfo(){ const P = PLAN || {}; return { time: recentTs(P.timeChangedAt), was: P.timeWas || '', sm: recentTs(P.smChangedAt), smAt: P.smChangedAt || '' }; }
+function smSeenKey(){ return 'mq_smseen_' + (shareToken || batchToken || ''); }
+function smUnseen(){ const c = changeInfo(); if(!c.sm) return false; try{ return localStorage.getItem(smSeenKey()) !== c.smAt; }catch(e){ return true; } }
+function smSeen(){ const c = changeInfo(); if(!c.sm) return; try{ localStorage.setItem(smSeenKey(), c.smAt); }catch(e){} setTimeout(paintChanges, 400); }
+function paintChanges(){
+  const un = smUnseen(), tile = $('tileMaterial');
+  if(tile){
+    tile.classList.add('hl-sm');
+    let tag = tile.querySelector('.upd');
+    if(un && !tag){ tag = document.createElement('span'); tag.className = 'upd'; tag.textContent = 'Updated'; tile.appendChild(tag); }
+    if(!un && tag) tag.remove();
+  }
+  const dot = $('tabMaterialDot'); if(dot) dot.hidden = !un;
+}
 /* Your details: the teacher's name and the class time — never contacts */
 function renderTeacherRow(){
   const row = $('ovTeacherRow'), trow = $('ovTimeRow');
@@ -1978,8 +2101,11 @@ function renderTeacherRow(){
     const ix = days.map(x => W.indexOf(x)).filter(i => i >= 0).sort((a, b) => a - b);
     const dtxt = !ix.length ? '' : ix.length === 7 ? 'Every day'
       : (ix.length >= 3 && ix[ix.length - 1] - ix[0] === ix.length - 1) ? W[ix[0]] + '–' + W[ix[ix.length - 1]] : ix.map(i => W[i]).join(' · ');
-    $('ovTime').textContent = [dtxt, tm ? formatTime(tm) + ' (India)' : '', PLAN.minutes ? PLAN.minutes + ' min' : ''].filter(Boolean).join(' · ');
+    const txt = [dtxt, tm ? formatTime(tm) + ' (India)' : '', PLAN.minutes ? PLAN.minutes + ' min' : ''].filter(Boolean).join(' · ');
+    const ch = changeInfo(), was = ch.time && ch.was && ch.was !== tm && timeToMinutes(ch.was) !== null ? ch.was : '';
+    $('ovTime').innerHTML = escapeHtml(txt) + (ch.time ? '<span class="upd">Changed</span>' : '') + (was ? `<small>Earlier ${escapeHtml(formatTime(was))}</small>` : '');
   }
+  trow.classList.add('hl');
 }
 
 /* =================================================================
@@ -2079,6 +2205,7 @@ function renderToday(){
         line = `Today’s class was at <b>${formatTime(ct)}</b> · Day ${day.n} of ${cal.days}`;
       }
     }
+    if(changeInfo().time && timeToMinutes(ct) !== null) line += '<span class="upd">New time</span>';
     box.innerHTML = `<div class="today-head">
         <div><div class="today-kicker">Today</div><div class="today-title">You have class today</div></div>${badge}
       </div>
@@ -2086,8 +2213,7 @@ function renderToday(){
       ${teacherLine(day.date)}
       <div class="today-btns">
         ${joinable
-          ? `<a class="btn btn-primary" href="${escapeHtml(day.link)}" target="_blank" rel="noopener">${ICO_VIDEO}Join class</a>
-             <button class="btn btn-wa-ghost" type="button" data-invite="${iso}" aria-label="Send this class on WhatsApp">${ICO_WA}Invite</button>`
+          ? `<a class="btn btn-primary" href="${escapeHtml(day.link)}" target="_blank" rel="noopener">${ICO_VIDEO}Join class</a>`
           : `<span class="btn dead">Join link not set yet</span>`}
         ${chatBtn}
       </div>
@@ -2108,6 +2234,7 @@ function renderToday(){
       title = diff === 1 ? 'Tomorrow' : prettyDay(next.day.date);
       line = `${diff === 1 ? prettyDay(next.day.date) + ' · ' : 'In ' + diff + ' days · '}<b>${escapeHtml(next.cal.name)}</b>, Day ${next.day.n}` +
              (timeToMinutes(nt) !== null ? ` · ${formatTime(nt)}` : '');
+      if(changeInfo().time && timeToMinutes(nt) !== null) line += '<span class="upd">New time</span>';
       if(noCls === 'Paused') badge = '<span class="badge off">Paused today</span>';
       else if(noCls === 'No class') badge = '<span class="badge off">No class today</span>';
       else if(holiday) badge = '<span class="badge off">Holiday today</span>';
@@ -2319,8 +2446,7 @@ function dayRowHTML(cal, d){
     </div>
     <div class="day-btns">
       ${s.joinable
-        ? `<button class="btn-invite" data-invite="${isoDate(d.date)}" title="Send this class on WhatsApp">${ICO_WA}<span class="lbl">Invite</span></button>
-           <a class="btn-join" href="${escapeHtml(d.link)}" target="_blank" rel="noopener">${ICO_VIDEO}Join</a>`
+        ? `<a class="btn-join" href="${escapeHtml(d.link)}" target="_blank" rel="noopener">${ICO_VIDEO}Join</a>`
         : `<span class="btn-join dead">${s.isPast ? 'Finished' : (s.noCls || 'Join')}</span>`}
     </div>
   </div>`;
@@ -2389,8 +2515,7 @@ function openDaySheet(cal, d){
   if(timeToMinutes(tm) !== null) status += ` Class at ${formatTime(tm)} (India).`;
   if(s.joinable){
     btns = `<div class="today-btns">
-      <a class="btn btn-primary" href="${escapeHtml(d.link)}" target="_blank" rel="noopener">${ICO_VIDEO}Join class</a>
-      <button class="btn btn-wa-ghost" type="button" data-invite="${isoDate(d.date)}">${ICO_WA}Invite</button></div>`;
+      <a class="btn btn-primary" href="${escapeHtml(d.link)}" target="_blank" rel="noopener">${ICO_VIDEO}Join class</a></div>`;
   }
   $('daySheetBody').innerHTML = `<div class="sheet-grip"></div>
     <div class="today-kicker">${escapeHtml(cal.name)} · Day ${d.n}</div>
