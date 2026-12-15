@@ -667,6 +667,8 @@ html[data-theme="light"] .login-btn{color:#fff}
 .today-who b{display:block;font-size:14px;font-weight:800;line-height:1.25}
 .today-who small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .today-who.cover{border-color:color-mix(in srgb,var(--accent-2) 40%,transparent);background:color-mix(in srgb,var(--accent-2) 10%,transparent)}
+.today-who.arranging{border-style:dashed;border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.today-who.arranging .tw-av{background:var(--gold-soft);color:var(--gold)}
 .today-who.cover .tw-av{color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 16%,transparent)}
 .sheet .today-who{margin-top:14px}
 .btn-chat{flex:none;width:48px;padding:0}
@@ -1120,10 +1122,10 @@ window.MQ_SUPABASE_PREFIX = "clsdemo_";
 <script src="/assets/classes/notices.v1.js"></script>
 <script src="/assets/classes/pen.v2.js"></script>
 <script src="/assets/classes/inview.v1.js"></script>
-<script src="/assets/classes/chat.v11.js"></script>
-<script>/* chat-student.v5 wraps window.renderBatch to start the batch chat; the page's own renderBatchView is defined further down */
+<script src="/assets/classes/chat.v12.js"></script>
+<script>/* chat-student.v6 wraps window.renderBatch to start the batch chat; the page's own renderBatchView is defined further down */
 window.renderBatch = function(d){ return renderBatchView(d); };</script>
-<script src="/assets/classes/chat-student.v5.js"></script>
+<script src="/assets/classes/chat-student.v6.js"></script>
 <script src="/assets/classes/presence.v1.js"></script>
 <script>
 /* =================================================================
@@ -1403,8 +1405,8 @@ async function load(){
 }
 
 /* ---------------- The admin's own phone ----------------
-   A phone signed in as the admin opens a student's sheet as a preview: the student sign-in and the
-   student's chat are skipped (the chat needs the student's sign-in). "Open as the student" tries the
+   A phone signed in as the admin opens a student's sheet as a preview: the student sign-in is skipped and
+   the Chat opens as the admin (chat-student.v6.js, 2026-12-15). "Open as the student" tries the
    sheet the student's way on this phone (this tab only); "Admin preview" goes back. */
 function asStudentKey(t){ return 'mq_as_student_' + t; }
 function asStudent(t){ try{ return sessionStorage.getItem(asStudentKey(t)) === '1'; }catch(e){ return false; } }
@@ -1423,7 +1425,7 @@ function paintAdminBar(){
   if(!bar){ bar = document.createElement('div'); bar.id = 'adminBar'; bar.className = 'admin-bar'; const st = document.querySelector('.stage'); st.insertBefore(bar, st.firstChild); }
   bar.innerHTML = asStudent(shareToken)
     ? '<span><b>Testing as the student</b> — sign-in and chat as the student sees them.</span><button type="button" data-ab="admin">Admin view</button>'
-    : '<span><b>Admin preview</b> — sign-in and the student\'s chat are skipped on your phone.</span><button type="button" data-ab="student">Test as student</button>';
+    : '<span><b>Admin preview</b> — the student sign-in is skipped on your phone; Chat opens as the admin.</span><button type="button" data-ab="student">Test as student</button>';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ab]'); if(!b) return;
@@ -1912,6 +1914,7 @@ function renderBatchView(d){
     teacher: d.teacherName || '', time: d.classTime || '', minutes: +d.minutes || 0,
     days: Array.isArray(d.days) ? d.days : [], times: {},
     covers: Array.isArray(d.covers) ? d.covers : [], offDays: Array.isArray(d.offDays) ? d.offDays : [],
+    teacherOff: !!d.teacherOff,
     timeChangedAt: d.timeChangedAt || '', timeWas: d.timeWas || '', smChangedAt: d.smChangedAt || ''
   };
   HOLS = Array.isArray(d.holidays) ? d.holidays : [];
@@ -2052,6 +2055,7 @@ function teacherOn(date){
   const cv = coverOn(date);
   if(cv && cv.name) return { name: cv.name, cover: true };
   if(PLAN && PLAN.teacher) return { name: PLAN.teacher, cover: false };
+  if(PLAN && PLAN.teacherOff) return { name: 'Teacher being arranged', cover: false, arranging: true };   /* 2026-12-15: the teacher is no longer with the academy */
   return null;
 }
 
@@ -2090,9 +2094,9 @@ function paintChanges(){
 /* Your details: the teacher's name and the class time — never contacts */
 function renderTeacherRow(){
   const row = $('ovTeacherRow'), trow = $('ovTimeRow');
-  const t = PLAN && PLAN.teacher;
+  const t = PLAN && (PLAN.teacher || (PLAN.teacherOff ? 'Being arranged by the academy' : ''));
   row.hidden = !t;
-  if(t) $('ovTeacher').textContent = PLAN.teacher;
+  if(t) $('ovTeacher').textContent = t;
   const days = PLAN && Array.isArray(PLAN.days) ? PLAN.days : [];
   const tm = PLAN ? (PLAN.time || '') : '';
   trow.hidden = !(tm || days.length);
@@ -2137,6 +2141,7 @@ const ICO_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function teacherLine(date){
   const tt = teacherOn(date);
   if(!tt) return '';
+  if(tt.arranging) return `<div class="today-who arranging"><span class="tw-av">…</span><span><b>Teacher being arranged</b><small>The academy is arranging your new teacher</small></span></div>`;
   return tt.cover
     ? `<div class="today-who cover"><span class="tw-av">${escapeHtml(initials(tt.name))}</span><span><b>${escapeHtml(tt.name)}</b><small>Takes this class · substitute teacher</small></span></div>`
     : `<div class="today-who"><span class="tw-av">${escapeHtml(initials(tt.name))}</span><span><b>${escapeHtml(tt.name)}</b><small>Your teacher</small></span></div>`;
