@@ -208,6 +208,12 @@ function resolve(calendars, want){
     }
     data = out.data;
     if(out.plan) data.plan = out.plan;
+    /* 2026-12-15 (phase 2): a cover day with its own Meet link — Join opens it that day */
+    const cov = out.plan && Array.isArray(out.plan.covers) ? out.plan.covers.filter(x => x && x.link) : [];
+    if(cov.length && typeof buildDays === 'function'){
+      const bd0 = buildDays;
+      buildDays = function(cal){ const o = bd0(cal); o.forEach(d => { if(d.isOff) return; const c = cov.find(x => x.date === isoDate(d.date)); if(c) d.link = c.link; }); return o; };
+    }
   }catch(err){
     console.error(err);
     fail('Connection problem', 'Could not reach the academy right now. Please check your internet and try again.');

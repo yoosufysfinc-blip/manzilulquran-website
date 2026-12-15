@@ -1123,9 +1123,9 @@ window.MQ_SUPABASE_PREFIX = "clsdemo_";
 <script src="/assets/classes/pen.v2.js"></script>
 <script src="/assets/classes/inview.v1.js"></script>
 <script src="/assets/classes/chat.v12.js"></script>
-<script>/* chat-student.v6 wraps window.renderBatch to start the batch chat; the page's own renderBatchView is defined further down */
+<script>/* chat-student.v7 wraps window.renderBatch to start the batch chat; the page's own renderBatchView is defined further down */
 window.renderBatch = function(d){ return renderBatchView(d); };</script>
-<script src="/assets/classes/chat-student.v6.js"></script>
+<script src="/assets/classes/chat-student.v7.js"></script>
 <script src="/assets/classes/presence.v1.js"></script>
 <script>
 /* =================================================================
@@ -2058,6 +2058,18 @@ function teacherOn(date){
   if(PLAN && PLAN.teacherOff) return { name: 'Teacher being arranged', cover: false, arranging: true };   /* 2026-12-15: the teacher is no longer with the academy */
   return null;
 }
+/* 2026-12-15 (phase 2): a cover day with its own Meet link — that day's Join opens it (engine.v1's buildDays is
+   shared with the live sheet, so it is wrapped here, on the demo page only) */
+if(typeof buildDays === 'function' && !buildDays._p2){
+  const bd0 = buildDays;
+  buildDays = function(cal){
+    const out = bd0(cal);
+    let cov = []; try{ cov = (PLAN && Array.isArray(PLAN.covers)) ? PLAN.covers : []; }catch(e){ cov = []; }
+    if(cov.length) out.forEach(d => { if(d.isOff) return; const iso = isoDate(d.date), c = cov.find(x => x && x.link && x.date === iso); if(c){ d.link = c.link; d.cover = c.name; } });
+    return out;
+  };
+  buildDays._p2 = true;
+}
 
 function renderPlanBanner(){
   let b = $('planBanner');
@@ -2096,7 +2108,8 @@ function renderTeacherRow(){
   const row = $('ovTeacherRow'), trow = $('ovTimeRow');
   const t = PLAN && (PLAN.teacher || (PLAN.teacherOff ? 'Being arranged by the academy' : ''));
   row.hidden = !t;
-  if(t) $('ovTeacher').textContent = t;
+  const nx = PLAN && PLAN.teacherNext && PLAN.teacherNext.name ? ' · from ' + fmtDate(parseDate(PLAN.teacherNext.from)) + ': ' + PLAN.teacherNext.name : '';   /* phase 2 */
+  if(t) $('ovTeacher').textContent = t + nx;
   const days = PLAN && Array.isArray(PLAN.days) ? PLAN.days : [];
   const tm = PLAN ? (PLAN.time || '') : '';
   trow.hidden = !(tm || days.length);
