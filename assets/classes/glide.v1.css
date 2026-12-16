@@ -1,0 +1,259 @@
+/* =================================================================
+   glide.v1.css — MOTION FOR THE DEMO CLASS SHEET PAGES (2026-12-15)
+   With glide.v1.js on: the Demo admin class sheet (/portal/demo/classes/), the teacher page
+   (/portal/demo/teacher/), each student's class sheet (/portal/demo/class/) and the attendance
+   (/portal/demo/attendance/). Live pages never load it.
+   The glow is the page's own theme colour (--gl-c, set by glide.v1.js), kept small: a hairline and a soft
+   halo. Gold (--gl-c2) is for the first-of-the-day intro and the done marks.
+   "Reduce motion" on the device: no movement, only quick fades. Slower phones (html.gl-lite): no blur,
+   fewer particles, shorter timings.
+   PUBLISHED FILES ARE IMMUTABLE — create glide.v2.css to change this.
+   ================================================================= */
+html[data-gl]{
+  --gl-c:228 201 135; --gl-c2:228 201 135; --gl-bg:3 27 19; --gl-fg:250 246 238;
+  --gl-ok:52 211 153; --gl-err:255 143 143; --gl-warn:245 197 106;
+  --gl-sp-soft:cubic-bezier(.2,.9,.25,1.04); --gl-sp-pop:cubic-bezier(.34,1.45,.55,1); --gl-sp-snap:cubic-bezier(.2,.9,.3,1);
+  --gl-out:cubic-bezier(.4,0,.2,1);
+}
+
+/* ---------- the first open of the day: the page waits under a cover until the intro takes over ---------- */
+html.gl-pre::before{content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
+  background:radial-gradient(56% 42% at 50% 45%, rgb(var(--gl-c2) / .10), transparent 72%), rgb(var(--gl-bg));
+  animation:glPreSafe .01s linear 2.7s forwards}
+@keyframes glPreSafe{to{opacity:0;visibility:hidden}}
+
+#glIntro{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;overflow:hidden;cursor:pointer;
+  color:rgb(var(--gl-fg));-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(56% 42% at 50% 45%, rgb(var(--gl-c2) / .10), transparent 72%), rgb(var(--gl-bg))}
+#glIntro .gi-c{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center}
+#glIntro .gi-mark{position:relative;width:104px;height:104px;display:grid;place-items:center;margin-bottom:4px}
+#glIntro .gi-halo{position:absolute;inset:-26px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle, rgb(var(--gl-c2) / .26) 0%, rgb(var(--gl-c2) / .08) 42%, transparent 68%);
+  animation:giHalo 1.5s ease .18s forwards}
+#glIntro .gi-ring{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;overflow:visible}
+#glIntro .gi-ring circle{fill:none;stroke:rgb(var(--gl-c2));stroke-width:1.5;stroke-linecap:round;stroke-dasharray:315;stroke-dashoffset:315;
+  animation:giRing .95s cubic-bezier(.65,0,.35,1) .04s forwards}
+#glIntro .gi-ring .gi-r2{stroke:rgb(var(--gl-c2) / .22);stroke-width:1;stroke-dasharray:none;stroke-dashoffset:0;animation:none}
+#glIntro .gi-logo{position:relative;width:66px;height:66px;border-radius:50%;object-fit:cover;opacity:0;scale:.8;
+  box-shadow:0 0 0 1px rgb(var(--gl-c2) / .38),0 12px 30px -12px rgba(0,0,0,.7);animation:giLogo .9s var(--gl-sp-pop) .14s forwards}
+#glIntro .gi-bism{font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:clamp(23px,6.6vw,31px);
+  line-height:1.7;direction:rtl;color:transparent;opacity:0;padding:0 6px;
+  background:linear-gradient(100deg, rgb(var(--gl-c2)) 0%, rgb(var(--gl-c2)) 38%, rgb(var(--gl-shine, 255 247 222)) 50%, rgb(var(--gl-c2)) 62%, rgb(var(--gl-c2)) 100%) 100% 0 / 260% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-mask-image:linear-gradient(270deg,#000 40%,transparent 60%);mask-image:linear-gradient(270deg,#000 40%,transparent 60%);
+  -webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-position:0 0;mask-position:0 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  animation:giBism .85s cubic-bezier(.3,.7,.2,1) .32s forwards, giShine 1.5s ease .62s forwards}
+#glIntro .gi-hi{font-size:13px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:rgb(var(--gl-fg) / .9);opacity:0;
+  animation:giHi .8s cubic-bezier(.2,.8,.2,1) .52s forwards}
+#glIntro .gi-d{font-size:12.5px;letter-spacing:.06em;color:rgb(var(--gl-fg) / .55);opacity:0;translate:0 6px;animation:giUp .6s cubic-bezier(.2,.8,.2,1) .66s forwards}
+#glIntro .gi-d b{color:rgb(var(--gl-c2));font-weight:700}
+#glIntro .gi-skip{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgb(var(--gl-fg) / .32);opacity:0;animation:giUp .5s ease .9s forwards}
+#glIntro.out{animation:giOut .52s var(--gl-out) forwards;pointer-events:none}
+#glIntro.out .gi-c{animation:giCOut .5s var(--gl-out) forwards}
+@keyframes giHalo{0%{opacity:0;scale:.6}55%{opacity:1;scale:1.04}100%{opacity:.55;scale:1}}
+@keyframes giRing{to{stroke-dashoffset:0}}
+@keyframes giLogo{to{opacity:1;scale:1}}
+@keyframes giBism{from{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}to{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0}}
+@keyframes giShine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes giHi{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.32em}}
+@keyframes giUp{to{opacity:1;translate:0 0}}
+@keyframes giOut{to{opacity:0;visibility:hidden}}
+@keyframes giCOut{to{scale:1.07;opacity:0}}
+html.gl-lite #glIntro .gi-halo,html.gl-lite #glIntro .gi-skip{display:none}
+html.gl-lite #glIntro *{animation-duration:.45s !important;animation-delay:0s !important}
+html.gl-lite #glIntro .gi-bism{-webkit-mask-image:none;mask-image:none;animation:giUp .45s ease forwards !important;opacity:0}
+
+/* the golden light that passes over the page's first card once, after the intro */
+.gl-glint{position:fixed;z-index:2147482400;pointer-events:none;overflow:hidden;contain:strict}
+.gl-glint::after{content:"";position:absolute;inset:-2px;translate:-110% 0;
+  background:linear-gradient(105deg, transparent 32%, rgb(var(--gl-c2) / .16) 46%, rgb(255 250 235 / .18) 50%, rgb(var(--gl-c2) / .16) 54%, transparent 68%);
+  animation:glGlint 1.15s cubic-bezier(.35,.1,.25,1) forwards}
+.gl-glint::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(var(--gl-c2) / .38);opacity:0;animation:glRim 1.2s ease forwards}
+@keyframes glGlint{to{translate:110% 0}}
+@keyframes glRim{30%{opacity:1}100%{opacity:0}}
+
+/* ---------- the layer that holds what glide draws ---------- */
+#glLayer{position:fixed;inset:0;z-index:2147482000;pointer-events:none;contain:layout style}
+
+/* ---------- toasts: quick in, quick out, with a mark and a thin time line ---------- */
+#glToast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:var(--gl-tb,22px);z-index:2147482600;display:flex;align-items:center;gap:10px;
+  max-width:min(92vw,470px);min-height:44px;padding:8px 16px 8px 8px;border-radius:17px;box-sizing:border-box;pointer-events:auto;cursor:pointer;
+  font:inherit;font-size:13.5px;font-weight:600;line-height:1.35;letter-spacing:.005em;color:rgb(var(--gl-fg));text-align:left;
+  background:rgb(var(--gl-bg) / .9);border:1px solid rgb(var(--gl-c) / .26);
+  box-shadow:0 16px 36px -16px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.02) inset,0 0 22px -12px rgb(var(--gl-c) / .55);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  translate:0 16px;scale:.94;opacity:0;visibility:hidden;overflow:hidden;touch-action:pan-x}
+#glToast.on{visibility:visible;opacity:1;translate:0 0;scale:1;
+  transition:opacity .14s ease,translate .36s var(--gl-sp-pop),scale .36s var(--gl-sp-pop)}
+#glToast.bump{animation:gtBump .28s var(--gl-sp-pop)}
+#glToast.off{visibility:visible;opacity:0;translate:0 10px;scale:.97;transition:opacity .14s ease,translate .18s ease,scale .18s ease,visibility 0s .18s}
+#glToast .gt-i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:rgb(var(--gl-c) / .16);color:rgb(var(--gl-c));box-shadow:inset 0 0 0 1px rgb(var(--gl-c) / .3)}
+#glToast .gt-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#glToast .gt-i path{stroke-dasharray:30;stroke-dashoffset:30}
+#glToast.on .gt-i path{animation:gtDraw .42s cubic-bezier(.3,.7,.2,1) .08s forwards}
+#glToast .gt-t{min-width:0;overflow-wrap:anywhere}
+#glToast .gt-p{position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:rgb(var(--gl-c) / .5);transform-origin:left center;transform:scaleX(0)}
+#glToast.on .gt-p{animation:gtP var(--gt-ms,2200ms) linear forwards}
+#glToast.ok .gt-i{background:rgb(var(--gl-ok) / .16);color:rgb(var(--gl-ok));box-shadow:inset 0 0 0 1px rgb(var(--gl-ok) / .34)}
+#glToast.err{border-color:rgb(var(--gl-err) / .45);box-shadow:0 16px 36px -16px rgba(0,0,0,.7),0 0 22px -12px rgb(var(--gl-err) / .55)}
+#glToast.err .gt-i{background:rgb(var(--gl-err) / .16);color:rgb(var(--gl-err));box-shadow:inset 0 0 0 1px rgb(var(--gl-err) / .4)}
+#glToast.err .gt-p{background:rgb(var(--gl-err) / .6)}
+#glToast.err.on{animation:gtShake .42s cubic-bezier(.36,.07,.19,.97) .05s}
+#glToast.warn .gt-i{background:rgb(var(--gl-warn) / .16);color:rgb(var(--gl-warn));box-shadow:inset 0 0 0 1px rgb(var(--gl-warn) / .38)}
+@keyframes gtDraw{to{stroke-dashoffset:0}}
+@keyframes gtP{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes gtBump{40%{scale:1.035}}
+@keyframes gtShake{20%{translate:-5px 0}40%{translate:4px 0}60%{translate:-2px 0}80%{translate:1px 0}}
+html.gl-lite #glToast{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(var(--gl-bg) / .98)}
+
+/* ---------- DONE: the big glass confirmation in the middle ---------- */
+#glDone{position:fixed;inset:0;z-index:2147482800;display:grid;place-items:center;padding:24px;pointer-events:none;visibility:hidden}
+#glDone.on{pointer-events:auto;visibility:visible}
+#glDone .gd-scrim{position:absolute;inset:0;background:rgb(0 0 0 / .32);opacity:0;transition:opacity .22s ease}
+#glDone.on .gd-scrim{opacity:1}
+#glDone .gd-card{position:relative;width:min(84vw,330px);box-sizing:border-box;padding:26px 22px 18px;border-radius:28px;text-align:center;color:rgb(var(--gl-fg));
+  background:linear-gradient(160deg, rgb(var(--gl-bg) / .78), rgb(var(--gl-bg) / .9));
+  border:1px solid rgb(var(--gl-c) / .3);
+  box-shadow:0 30px 70px -28px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.035) inset,0 1px 0 rgba(255,255,255,.06) inset,0 0 44px -20px rgb(var(--gl-c) / .6);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  opacity:0;scale:.84;translate:0 14px}
+#glDone.on .gd-card{opacity:1;scale:1;translate:0 0;transition:opacity .18s ease,scale .52s var(--gl-sp-pop),translate .52s var(--gl-sp-pop)}
+#glDone.out .gd-card{opacity:0;scale:.94;translate:0 6px;transition:opacity .16s ease,scale .2s ease,translate .2s ease}
+#glDone.out .gd-scrim{opacity:0;transition:opacity .2s ease}
+#glDone .gd-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 50% -10%, rgb(var(--gl-c) / .16), transparent 60%)}
+#glDone .gd-ic{position:relative;width:84px;height:84px;margin:0 auto 14px}
+#glDone .gd-ic svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#glDone .gd-ring{fill:rgb(var(--gl-c) / .07);stroke:rgb(var(--gl-c));stroke-width:2.4;stroke-linecap:round;stroke-dasharray:227;stroke-dashoffset:227;rotate:-90deg;transform-origin:42px 42px}
+#glDone .gd-m path,#glDone .gd-m circle,#glDone .gd-m rect,#glDone .gd-m line,#glDone .gd-m polyline{fill:none;stroke:rgb(var(--gl-c));stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:var(--l,80);stroke-dashoffset:var(--l,80)}
+#glDone .gd-m .thin{stroke-width:2.6}
+#glDone.on .gd-ring{animation:gdRing .5s cubic-bezier(.55,0,.25,1) .06s forwards}
+#glDone.on .gd-m path,#glDone.on .gd-m circle,#glDone.on .gd-m rect,#glDone.on .gd-m line,#glDone.on .gd-m polyline{animation:gdDraw .34s cubic-bezier(.3,.6,.2,1) forwards;animation-delay:calc(.38s + var(--d,0s))}
+#glDone .gd-pulse{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgb(var(--gl-c) / .5);opacity:0}
+#glDone.on .gd-pulse{animation:gdPulse .8s cubic-bezier(.2,.8,.2,1) .62s forwards}
+#glDone .gd-glow{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle, rgb(var(--gl-c) / .22), transparent 66%);opacity:0}
+#glDone.on .gd-glow{animation:gdGlow 1.2s ease .3s forwards}
+#glDone .gd-ic.bump{animation:gdBump .4s var(--gl-sp-pop)}
+#glDone .gd-p{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgb(var(--gl-c));opacity:0;
+  box-shadow:0 0 6px rgb(var(--gl-c) / .55)}
+#glDone .gd-p.g{background:rgb(var(--gl-c2));box-shadow:0 0 6px rgb(var(--gl-c2) / .55)}
+#glDone .gd-p.s{width:4px;height:4px;margin:-2px}
+#glDone.on .gd-p{animation:gdP var(--t,.7s) cubic-bezier(.12,.7,.3,1) calc(.56s + var(--dl,0s)) forwards}
+#glDone .gd-plane{position:absolute;inset:0;opacity:0}
+#glDone.on .gd-plane{animation:gdPlane .75s cubic-bezier(.5,0,.3,1) .1s forwards}
+#glDone .gd-plane path{fill:rgb(var(--gl-c) / .18);stroke:rgb(var(--gl-c));stroke-width:2.4;stroke-linejoin:round}
+#glDone .gd-t{display:block;font-size:19px;font-weight:800;letter-spacing:.005em;line-height:1.25;opacity:0;translate:0 6px}
+#glDone .gd-t i{font-style:normal;display:inline-block;min-width:26px;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:12.5px;vertical-align:3px;
+  background:rgb(var(--gl-c) / .18);color:rgb(var(--gl-c));box-shadow:inset 0 0 0 1px rgb(var(--gl-c) / .35)}
+#glDone .gd-s{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:rgb(var(--gl-fg) / .7);opacity:0;translate:0 6px;overflow-wrap:anywhere}
+#glDone.on .gd-t{animation:gdUp .42s cubic-bezier(.2,.8,.2,1) .22s forwards}
+#glDone.on .gd-s{animation:gdUp .42s cubic-bezier(.2,.8,.2,1) .3s forwards}
+#glDone .gd-s.swap{animation:gdSwap .32s ease both !important}
+#glDone .gd-acts{display:flex;flex-direction:column;gap:8px;margin-top:18px;opacity:0;translate:0 6px}
+#glDone.on .gd-acts{animation:gdUp .42s cubic-bezier(.2,.8,.2,1) .38s forwards}
+#glDone .gd-b{position:relative;overflow:hidden;width:100%;min-height:46px;border:0;border-radius:15px;font:inherit;font-size:15px;font-weight:800;letter-spacing:.02em;cursor:pointer;
+  color:rgb(var(--gl-bg));background:linear-gradient(180deg, rgb(var(--gl-c)), rgb(var(--gl-c) / .86));
+  box-shadow:0 10px 22px -12px rgb(var(--gl-c) / .8),inset 0 1px 0 rgba(255,255,255,.3);transition:scale .15s ease,filter .15s ease}
+#glDone .gd-b:active{scale:.97;filter:brightness(.96)}
+#glDone .gd-b.alt{color:rgb(var(--gl-fg));background:rgb(var(--gl-fg) / .07);box-shadow:inset 0 0 0 1px rgb(var(--gl-fg) / .16)}
+#glDone .gd-b .gd-cd{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgb(var(--gl-bg) / .35);transform-origin:left center;transform:scaleX(1)}
+#glDone.on .gd-b .gd-cd{animation:gtP var(--gd-ms,3600ms) linear .45s forwards}
+#glDone.hold .gd-b .gd-cd{animation-play-state:paused}
+#glDone.tone-muted{--gl-c:var(--gl-mute,200 205 200)}
+#glDone.tone-err{--gl-c:var(--gl-err)}
+@keyframes gdRing{to{stroke-dashoffset:0}}
+@keyframes gdDraw{to{stroke-dashoffset:0}}
+@keyframes gdPulse{0%{opacity:1;scale:1}100%{opacity:0;scale:1.55}}
+@keyframes gdGlow{0%{opacity:0}40%{opacity:1}100%{opacity:.5}}
+@keyframes gdBump{40%{scale:1.12}}
+@keyframes gdP{0%{opacity:1;transform:rotate(var(--a)) translateX(30px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r,62px)) scale(.3)}}
+@keyframes gdPlane{0%{opacity:0;transform:translate(-26px,16px) scale(.7) rotate(-8deg)}30%{opacity:1;transform:translate(-6px,4px) scale(1) rotate(0)}100%{opacity:0;transform:translate(46px,-34px) scale(.6) rotate(8deg)}}
+@keyframes gdUp{to{opacity:1;translate:0 0}}
+@keyframes gdSwap{0%{opacity:0;translate:0 5px}100%{opacity:1;translate:0 0}}
+html.gl-lite #glDone .gd-card{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(var(--gl-bg) / .97)}
+html.gl-lite #glDone .gd-glow,html.gl-lite #glDone .gd-pulse{display:none}
+
+/* ---------- small success bursts (a mark, a tick) ---------- */
+.gl-burst{position:fixed;width:0;height:0;z-index:2147482700;pointer-events:none}
+.gl-burst .gl-br{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1.5px rgb(var(--gl-c) / .75),0 0 12px rgb(var(--gl-c) / .3);
+  animation:glBr .55s cubic-bezier(.2,.8,.2,1) forwards}
+.gl-burst .gl-bp{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:rgb(var(--gl-c));box-shadow:0 0 6px rgb(var(--gl-c) / .55);
+  opacity:0;animation:glBp var(--t,.5s) cubic-bezier(.12,.7,.3,1) forwards}
+.gl-burst .gl-bp:nth-child(3n){background:rgb(var(--gl-c2));box-shadow:0 0 6px rgb(var(--gl-c2) / .55)}
+.gl-burst .gl-bp:nth-child(2n){width:4px;height:4px;left:-2px;top:-2px}
+.gl-burst.bad .gl-br{box-shadow:0 0 0 1.5px rgb(var(--gl-err) / .7)}
+.gl-burst.bad .gl-bp{background:rgb(var(--gl-err));box-shadow:none}
+@keyframes glBr{from{transform:scale(.35);opacity:1}to{transform:scale(var(--rs,2.2));opacity:0}}
+@keyframes glBp{0%{opacity:1;transform:rotate(var(--a)) translateX(var(--r0,6px)) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r,26px)) scale(.3)}}
+
+/* ---------- swipe tabs: the hint dots, the next tab's name at the edge, the end-of-row glow ---------- */
+#glDots{position:fixed;left:50%;bottom:var(--gl-db,96px);z-index:2147482300;display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;
+  translate:-50% 8px;opacity:0;pointer-events:none;background:rgb(var(--gl-bg) / .72);box-shadow:0 8px 20px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgb(var(--gl-c) / .18);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .2s ease,translate .3s var(--gl-sp-soft)}
+#glDots.on{opacity:1;translate:-50% 0}
+#glDots i{display:block;width:6px;height:6px;border-radius:3px;background:rgb(var(--gl-fg) / .28);transition:width .34s var(--gl-sp-soft),background .2s,box-shadow .2s}
+#glDots i.on{width:18px;background:rgb(var(--gl-c));box-shadow:0 0 8px rgb(var(--gl-c) / .55)}
+#glDots.drag i{transition:none}
+#glPeek{position:fixed;top:var(--gl-py,50%);z-index:2147482300;display:flex;align-items:center;gap:6px;max-width:44vw;padding:9px 14px;border-radius:999px;pointer-events:none;
+  font:inherit;font-size:13px;font-weight:800;letter-spacing:.01em;color:rgb(var(--gl-fg));white-space:nowrap;
+  background:rgb(var(--gl-bg) / .86);box-shadow:0 10px 24px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgb(var(--gl-c) / .24);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;translate:0 -50%}
+#glPeek span{overflow:hidden;text-overflow:ellipsis}
+#glPeek svg{flex:none;width:14px;height:14px;fill:none;stroke:rgb(var(--gl-c));stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#glPeek.r{right:10px}#glPeek.l{left:10px;flex-direction:row-reverse}#glPeek.l svg{rotate:180deg}
+#glPeek.armed{color:rgb(var(--gl-c));box-shadow:0 10px 24px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgb(var(--gl-c) / .6),0 0 18px -6px rgb(var(--gl-c) / .6)}
+#glPeek.settle{transition:opacity .22s ease,translate .3s ease}
+#glEdge{position:fixed;top:0;bottom:0;width:44px;z-index:2147482200;pointer-events:none;opacity:0}
+#glEdge.l{left:0;background:radial-gradient(80% 42% at 0 50%, rgb(var(--gl-c) / .3), transparent 72%)}
+#glEdge.r{right:0;background:radial-gradient(80% 42% at 100% 50%, rgb(var(--gl-c) / .3), transparent 72%)}
+#glEdge.settle{transition:opacity .3s ease}
+[data-gl-sw]{touch-action:pan-y pinch-zoom}
+
+/* the sliding light under the open tab (the student's dock, the teacher's bar) */
+.gl-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:16px;
+  background:linear-gradient(180deg, rgb(var(--gl-c) / .2), rgb(var(--gl-c) / .1));
+  box-shadow:inset 0 0 0 1px rgb(var(--gl-c) / .3),0 6px 18px -8px rgb(var(--gl-c) / .55);
+  transition:translate .52s var(--gl-sp-soft),width .52s var(--gl-sp-soft),height .3s ease,opacity .2s}
+.gl-pill.drag{transition:none}
+.gl-pill.flash{animation:glPill .7s ease}
+@keyframes glPill{30%{box-shadow:inset 0 0 0 1px rgb(var(--gl-c) / .55),0 0 22px -4px rgb(var(--gl-c) / .7)}}
+html.gl-pills #dock .tab{z-index:1}
+html.gl-pills #dock .tab.active,html.gl-pills #dock .tab-hifz.active{background:transparent}
+html.gl-pills #nav .in{position:relative}
+html.gl-pills #nav .in button{z-index:1}
+html.gl-pills #nav .in button.on{background:transparent}
+
+/* ---------- a sheet that opens out of the row that was tapped ---------- */
+.gl-flipping,.gl-flipping .modal{transition:none !important}
+.ss.gl-flipped:not(.out){animation:none !important}
+.gl-flipping{will-change:clip-path}
+
+/* ---------- the theme's soft focus ring (keyboard) ---------- */
+html[data-gl] :where(button,a,[role="tab"],[role="button"],summary,.tab):focus-visible{outline:2px solid rgb(var(--gl-c) / .8);outline-offset:2px;
+  box-shadow:0 0 0 5px rgb(var(--gl-c) / .14)}
+html[data-gl] :where(input,select,textarea):focus-visible{box-shadow:0 0 0 3px rgb(var(--gl-c) / .16)}
+
+/* ---------- small icons where words stood alone ---------- */
+html[data-gl="admin"] .ta-acts .ta-act[data-ta="tfree"]::before,
+html[data-gl="admin"] .ta-acts .ta-act[data-ta="covlist"]::before{content:"";flex:none;width:15px;height:15px;margin-right:6px;background:currentColor;opacity:.9;
+  -webkit-mask:var(--gl-ico) center/contain no-repeat;mask:var(--gl-ico) center/contain no-repeat}
+html[data-gl="admin"] .ta-acts .ta-act[data-ta="tfree"]{--gl-ico:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>")}
+html[data-gl="admin"] .ta-acts .ta-act[data-ta="covlist"]{--gl-ico:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 7h11l-3-3M17 17H6l3 3'/></svg>")}
+html[data-gl="admin"] .ta-acts .ta-act{display:inline-flex;align-items:center}
+
+/* ---------- E2: no logo turning in 3D at the foot of a teacher's profile ---------- */
+html[data-gl="admin"] .tsh-logo{display:none !important}
+
+/* ---------- reduce motion: nothing moves ---------- */
+@media (prefers-reduced-motion: reduce){
+  #glIntro,#glIntro *{animation-duration:.01s !important;animation-delay:0s !important}
+  #glToast,#glToast.on,#glToast.off{transition:opacity .15s ease !important;translate:0 0 !important;scale:1 !important;animation:none !important}
+  #glToast .gt-i path{stroke-dashoffset:0 !important;animation:none !important}
+  #glDone .gd-card{transition:opacity .15s ease !important;scale:1 !important;translate:0 0 !important}
+  #glDone *{animation-duration:.01s !important;animation-delay:0s !important}
+  #glDone .gd-p,#glDone .gd-pulse,#glDone .gd-glow,#glDone .gd-plane,.gl-burst,.gl-glint,#glPeek,#glEdge,#glDots{display:none !important}
+  .gl-pill{transition:none !important}
+}
