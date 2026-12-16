@@ -23,7 +23,8 @@
 <link rel="stylesheet" href="/portal/academic-service/assets/att-focus.v1.css">
 <link rel="stylesheet" href="/portal/academic-service/assets/att-extra.v4.css">
 <link rel="stylesheet" href="/portal/academic-service/assets/att-touch.v4.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://uuwboujrotmmpofjynhz.supabase.co" crossorigin>
 <style>
   /* class-admin link only (portal/attendance/) */
   .adm-block{ position:fixed; inset:0; z-index:200; background:var(--shell); display:flex; align-items:center; justify-content:center; padding:24px; }
@@ -36,6 +37,13 @@
   .adm-save.ok{ background:rgba(143,211,174,.16); color:var(--mint); }
   .adm-save.wait{ background:var(--warn-bg); color:var(--warn); }
   .adm-top .tn-right{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  /* 2026-12-15: dark from the very first frame (also inside the admin page's window), and a soft placeholder until the sheet draws */
+  html{ background:#0A1F16; }
+  .att-sk{ display:flex; flex-direction:column; gap:12px; padding:18px 4px; }
+  .att-sk i{ display:block; height:64px; border-radius:16px; background:linear-gradient(90deg,rgba(231,240,233,.05) 0,rgba(231,240,233,.11) 50%,rgba(231,240,233,.05) 100%) 0 0/200% 100%; animation:attSk 1.2s ease-in-out 10; }
+  .att-sk i:first-child{ height:44px; width:62%; }
+  @keyframes attSk{ from{ background-position:100% 0; } to{ background-position:-100% 0; } }
+  @media (prefers-reduced-motion:reduce){ .att-sk i{ animation:none; } }
 </style>
 <script>
   /* the demo class sheet's own attendance (att-own.v3.js) — no link */
@@ -44,6 +52,9 @@
   window.MQ_SUPABASE_KEY    = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1d2JvdWpyb3RtbXBvZmp5bmh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0Mjk4OTQsImV4cCI6MjEwMjAwNTg5NH0.z0_G7oKlmGILPr8zzOOQEgtUDrT8rNQLjrV9GQQdA9U";   // PUBLIC key only
   window.MQ_SUPABASE_PREFIX = "clsdemo_";
 </script>
+<script>/* glide boot (glide.v1.js): which page; the first open of the day waits under a cover for the intro */
+(function(d,p,bg){d.dataset.gl=p;d.style.setProperty("--gl-bg",bg);try{var k="gl-day-"+p,t=new Date(Date.now()+198e5).toISOString().slice(0,10),r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(window.top===window&&!r&&document.visibilityState!=="hidden"&&localStorage.getItem(k)!==t){d.classList.add("gl-pre");setTimeout(function(){d.classList.remove("gl-pre")},2500)}}catch(e){}})(document.documentElement,"att","10 31 22");</script>
+<link rel="stylesheet" href="/assets/classes/glide.v1.css" />
 </head>
 <body data-ws="ind">
 <div class="app">
@@ -71,11 +82,12 @@
       <div class="page-sub" id="pageSub"></div></div>
     <div class="head-acts no-print" id="headActs"></div>
   </div>
-  <main class="content" id="view" tabindex="-1"></main>
+  <main class="content" id="view" tabindex="-1"><div class="att-sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></main>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/academic-service/assets/core.v10.js"></script>
 <script src="/portal/academic-service/assets/logic.v10.js"></script>
 <script src="/portal/academic-service/assets/ui.v10.js"></script>
@@ -94,5 +106,7 @@
 <script src="/portal/academic-service/assets/att-batch.v2.js"></script>
 <script src="/portal/academic-service/assets/att-phase1.v1.js"></script>
 <script>ownInit();</script>
+<script src="/assets/classes/touch.v1.js"></script>
+<script src="/assets/classes/glide.v1.js"></script>
 </body>
 </html>

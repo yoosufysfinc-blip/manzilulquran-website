@@ -19,7 +19,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/classes/chat.v3.css" />
 <link rel="stylesheet" href="/assets/classes/teacher.v8.css" />
+<style>
+/* 2026-12-15 (phase 4): the ID and the date of birth line up — left, one height (iPhone centres dates) */
+.field input{text-align:left}
+.field input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-height:50px;height:50px;line-height:normal}
+.field input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.field input[type="date"]::-webkit-datetime-edit{padding:0}
+</style>
 <style>/* v7: a student who moved or left this month — shown, not opened */ .row.past{opacity:.8;cursor:default} .row.past:active{transform:none}</style>
+<script>/* glide boot (glide.v1.js): which page; the first open of the day waits under a cover for the intro */
+(function(d,p,bg){d.dataset.gl=p;d.style.setProperty("--gl-bg",bg);try{var k="gl-day-"+p,t=new Date(Date.now()+198e5).toISOString().slice(0,10),r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(window.top===window&&!r&&document.visibilityState!=="hidden"&&localStorage.getItem(k)!==t){d.classList.add("gl-pre");setTimeout(function(){d.classList.remove("gl-pre")},2500)}}catch(e){}})(document.documentElement,"teacher","7 18 16");</script>
+<link rel="stylesheet" href="/assets/classes/glide.v1.css" />
 </head>
 <body>
 <!-- =================================================================
@@ -39,11 +49,12 @@ window.MQ_SUPABASE_PREFIX = "clsdemo_";
 <script src="/assets/classes/engine.v1.js"></script>
 <script src="/assets/classes/api.v10.js"></script>
 <script src="/assets/classes/catalog.v3.js"></script>
-<script src="/assets/classes/chat.v12.js"></script>
+<script src="/assets/classes/chat.v13.js"></script>
 <script src="/assets/classes/times.v1.js"></script>
 <script src="/assets/classes/inview.v1.js"></script>
-<script src="/assets/classes/teacher.v21.js"></script>
+<script src="/assets/classes/teacher.v22.js"></script>
 <script src="/assets/classes/presence.v1.js"></script>
 <script src="/assets/classes/touch.v1.js"></script>
+<script src="/assets/classes/glide.v1.js"></script>
 </body>
 </html>

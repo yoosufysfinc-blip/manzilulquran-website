@@ -622,6 +622,12 @@ body.mqp-lock .tabs{display:none}
   background:var(--surface-2);border:1px solid var(--line-2);outline:none;transition:border-color .2s, box-shadow .2s;
 }
 .login-card input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+/* 2026-12-15 (phase 4): the phone and the date line up — left, one height, one padding (iPhone centres dates) */
+.login-card input{text-align:left;display:block;line-height:normal;-webkit-appearance:none;appearance:none;min-height:50px}
+.login-card input::placeholder{text-align:left}
+.login-card input[type="date"]{display:block;line-height:48px}
+.login-card input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.login-card input[type="date"]::-webkit-datetime-edit{padding:0}
 .login-btn{width:100%;height:50px;margin-top:20px;border-radius:15px;font-weight:800;font-size:15px;color:#061230;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 html[data-theme="light"] .login-btn{color:#fff}
 .login-btn:disabled{opacity:.6}
@@ -737,6 +743,8 @@ html[data-theme="light"] .mq3-lb,html[data-theme="light"] .mq3-hbtn,html[data-th
 .upd{display:inline-flex;align-items:center;gap:5px;vertical-align:2px;margin-left:6px;padding:3px 8px 3px 7px;border-radius:999px;white-space:nowrap;
   font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1;color:var(--gold);background:var(--gold-soft);
   border:1px solid color-mix(in srgb,var(--gold) 38%,transparent)}
+.tchg{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--muted)}.tchg b{color:var(--gold);font-weight:800;margin-right:4px}
+.cal-chip.cal-past{opacity:.75;border-style:dashed}
 .upd::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:updBlink 1.8s ease-in-out infinite}
 @keyframes updBlink{50%{opacity:.3}}
 .tile.hl-sm{border-color:color-mix(in srgb,var(--gold) 34%,var(--line))}
@@ -773,6 +781,9 @@ body.on-hifz #panel-hifz .hifz-frame-wrap{flex:1;min-height:0;height:auto;border
 .admin-bar b{font-weight:800}
 .admin-bar button{flex:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:12px;background:var(--accent);color:var(--accent-ink);border:0}
 </style>
+<script>/* glide boot (glide.v1.js): which page; the first open of the day waits under a cover for the intro */
+(function(d,p,bg){d.dataset.gl=p;if(d.getAttribute("data-theme")==="light"){bg="243 245 251";d.style.setProperty("--gl-c2","167 132 58");d.style.setProperty("--gl-fg","13 23 51")}d.style.setProperty("--gl-bg",bg);try{var k="gl-day-"+p,t=new Date(Date.now()+198e5).toISOString().slice(0,10),r=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(window.top===window&&!r&&document.visibilityState!=="hidden"&&localStorage.getItem(k)!==t){d.classList.add("gl-pre");setTimeout(function(){d.classList.remove("gl-pre")},2500)}}catch(e){}})(document.documentElement,"student","7 11 26");</script>
+<link rel="stylesheet" href="/assets/classes/glide.v1.css" />
 </head>
 <body>
 
@@ -1122,7 +1133,7 @@ window.MQ_SUPABASE_PREFIX = "clsdemo_";
 <script src="/assets/classes/notices.v1.js"></script>
 <script src="/assets/classes/pen.v2.js"></script>
 <script src="/assets/classes/inview.v1.js"></script>
-<script src="/assets/classes/chat.v12.js"></script>
+<script src="/assets/classes/chat.v13.js"></script>
 <script>/* chat-student.v7 wraps window.renderBatch to start the batch chat; the page's own renderBatchView is defined further down */
 window.renderBatch = function(d){ return renderBatchView(d); };</script>
 <script src="/assets/classes/chat-student.v7.js"></script>
@@ -1440,6 +1451,7 @@ const SIGNIN_ERRORS = {
   locked_out:      'Too many attempts. Please wait 15 minutes and try again.',
   missing_details: 'Please fill in both the phone number and the date of birth.',
   not_active:      'This class sheet is not active right now. Please contact the academy.',
+  too_many_devices:'This class sheet is already open on 3 devices. Contact the academy to sign out an old one, then try again.',
   invalid_token:   'This class sheet link is not valid, or it may have been reset by the academy. Please ask for a new link.',
   offline:         'Could not reach the academy. Please check your internet and try again.'
 };
@@ -2089,7 +2101,14 @@ function renderPlanBanner(){
 /* What changed lately (the server stamps it: clsdemo-sheet-v2.sql): the time for 10 days; the study material
    until the student opens Lessons (the note in Lessons stays for 10 days) */
 function recentTs(ts, days){ const t = Date.parse(ts || ''); return !isNaN(t) && Date.now() - t < (days || 10) * 86400000 && Date.now() - t > -86400000; }
-function changeInfo(){ const P = PLAN || {}; return { time: recentTs(P.timeChangedAt), was: P.timeWas || '', sm: recentTs(P.smChangedAt), smAt: P.smChangedAt || '' }; }
+/* 2026-12-15 (phase 4): the time tag comes only from timeChanges (each weekday, stamped from phase 4 on) —
+   older stamps (timeChangedAt) no longer show a "Changed" tag */
+function changeInfo(){ const P = PLAN || {}; const tc = dayChanges(); return { time: tc.length > 0, days: tc, sm: recentTs(P.smChangedAt), smAt: P.smChangedAt || '' }; }
+function dayChanged(d){ const W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], k = W[d.getDay()]; return dayChanges().some(x => x.day === k); }
+function dayChanges(){
+  const P = PLAN || {}, tc = P.timeChanges && typeof P.timeChanges === 'object' ? P.timeChanges : {}, W = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return W.filter(d => tc[d] && recentTs(tc[d].at) && (!Array.isArray(P.days) || P.days.indexOf(d) >= 0)).map(d => ({ day: d, was: tc[d].was || '', now: tc[d].now || '' }));
+}
 function smSeenKey(){ return 'mq_smseen_' + (shareToken || batchToken || ''); }
 function smUnseen(){ const c = changeInfo(); if(!c.sm) return false; try{ return localStorage.getItem(smSeenKey()) !== c.smAt; }catch(e){ return true; } }
 function smSeen(){ const c = changeInfo(); if(!c.sm) return; try{ localStorage.setItem(smSeenKey(), c.smAt); }catch(e){} setTimeout(paintChanges, 400); }
@@ -2116,11 +2135,16 @@ function renderTeacherRow(){
   if(!trow.hidden){
     const W = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
     const ix = days.map(x => W.indexOf(x)).filter(i => i >= 0).sort((a, b) => a - b);
-    const dtxt = !ix.length ? '' : ix.length === 7 ? 'Every day'
-      : (ix.length >= 3 && ix[ix.length - 1] - ix[0] === ix.length - 1) ? W[ix[0]] + '–' + W[ix[ix.length - 1]] : ix.map(i => W[i]).join(' · ');
-    const txt = [dtxt, tm ? formatTime(tm) + ' (India)' : '', PLAN.minutes ? PLAN.minutes + ' min' : ''].filter(Boolean).join(' · ');
-    const ch = changeInfo(), was = ch.time && ch.was && ch.was !== tm && timeToMinutes(ch.was) !== null ? ch.was : '';
-    $('ovTime').innerHTML = escapeHtml(txt) + (ch.time ? '<span class="upd">Changed</span>' : '') + (was ? `<small>Earlier ${escapeHtml(formatTime(was))}</small>` : '');
+    const span = list => !list.length ? '' : list.length === 7 ? 'Every day'
+      : (list.length >= 3 && list[list.length - 1] - list[0] === list.length - 1) ? W[list[0]] + '–' + W[list[list.length - 1]] : list.map(i => W[i]).join(' · ');
+    /* phase 4: the days grouped by their time — "Mon–Fri 6:15 am · Sat 7:00 am" */
+    const tms = PLAN.times && typeof PLAN.times === 'object' ? PLAN.times : {}, groups = [];
+    ix.forEach(i => { const t = tms[W[i]] || tm; let g = groups.find(x => x.t === t); if(!g){ g = { t: t, ix: [] }; groups.push(g); } g.ix.push(i); });
+    const parts = groups.length > 1 ? groups.map(g => span(g.ix) + ' ' + (g.t ? formatTime(g.t) : '')) : [span(ix), tm ? formatTime(tm) : ''];
+    const txt = parts.filter(Boolean).join(' · ') + (tm || groups.length ? ' (India)' : '') + (PLAN.minutes ? ' · ' + PLAN.minutes + ' min' : '');
+    const ch = changeInfo();
+    const lines = ch.days.map(x => `<small class="tchg"><b>${x.day}</b> ${x.was && timeToMinutes(x.was) !== null ? 'earlier ' + escapeHtml(formatTime(x.was)) + ' → now ' : 'new class day · '}${escapeHtml(formatTime(x.now))}</small>`).join('');
+    $('ovTime').innerHTML = escapeHtml(txt) + (ch.time ? '<span class="upd">Changed</span>' : '') + lines;
   }
   trow.classList.add('hl');
 }
@@ -2223,7 +2247,7 @@ function renderToday(){
         line = `Today’s class was at <b>${formatTime(ct)}</b> · Day ${day.n} of ${cal.days}`;
       }
     }
-    if(changeInfo().time && timeToMinutes(ct) !== null) line += '<span class="upd">New time</span>';
+    if(dayChanged(today0()) && timeToMinutes(ct) !== null) line += '<span class="upd">New time</span>';   /* phase 4: this weekday's change */
     box.innerHTML = `<div class="today-head">
         <div><div class="today-kicker">Today</div><div class="today-title">You have class today</div></div>${badge}
       </div>
@@ -2252,7 +2276,7 @@ function renderToday(){
       title = diff === 1 ? 'Tomorrow' : prettyDay(next.day.date);
       line = `${diff === 1 ? prettyDay(next.day.date) + ' · ' : 'In ' + diff + ' days · '}<b>${escapeHtml(next.cal.name)}</b>, Day ${next.day.n}` +
              (timeToMinutes(nt) !== null ? ` · ${formatTime(nt)}` : '');
-      if(changeInfo().time && timeToMinutes(nt) !== null) line += '<span class="upd">New time</span>';
+      if(dayChanged(next.day.date) && timeToMinutes(nt) !== null) line += '<span class="upd">New time</span>';
       if(noCls === 'Paused') badge = '<span class="badge off">Paused today</span>';
       else if(noCls === 'No class') badge = '<span class="badge off">No class today</span>';
       else if(holiday) badge = '<span class="badge off">Holiday today</span>';
@@ -2321,6 +2345,7 @@ function renderCalendars(){
   }
   if(start < 0) start = calendars.findIndex(c => calStatus(c) === 'Active');
   if(start < 0) start = calendars.findIndex(c => calStatus(c) === 'Upcoming');
+  if(start < 0){ let best = -1, bestEnd = 0; calendars.forEach((c, i) => { const e = endDate(c); if(e && e.getTime() > bestEnd){ bestEnd = e.getTime(); best = i; } }); start = best; }   /* phase 4: the latest */
   if(start < 0) start = 0;
   activeCalIdx = start;
 
@@ -2351,16 +2376,23 @@ function renderCalendars(){
   if(focusDate) activateTab('calendar');
 }
 
+/* phase 4: a calendar whose days are all over is put away; "Past · N" shows them */
+let calPast = false;
+function calOver(c){ const e = endDate(c); return !!e && e.getTime() < today0().getTime(); }
 function renderChips(){
+  const past = calendars.map((c, i) => i).filter(i => calOver(calendars[i]) && i !== activeCalIdx);
   $('calChips').innerHTML = calendars.map((c, i) => {
+    if(!calPast && past.indexOf(i) >= 0) return '';
     const st = calStatus(c);
     return `<button class="cal-chip ${i === activeCalIdx ? 'on' : ''}" data-i="${i}">
       <b>${escapeHtml(c.name)}</b>
       <span class="st st-${st}"><i></i>${st}</span>
     </button>`;
-  }).join('');
+  }).join('') + (past.length ? `<button class="cal-chip cal-past" data-past="1"><b>${calPast ? 'Hide past' : 'Past · ' + past.length}</b></button>` : '');
+  const pb = $('calChips').querySelector('[data-past]');
+  if(pb) pb.addEventListener('click', () => { calPast = !calPast; renderChips(); });
 
-  $('calChips').querySelectorAll('.cal-chip').forEach(chip => {
+  $('calChips').querySelectorAll('.cal-chip[data-i]').forEach(chip => {
     chip.addEventListener('click', () => {
       activeCalIdx = parseInt(chip.dataset.i, 10);
       renderChips();
@@ -2591,5 +2623,7 @@ load();
 </script>
 
 <script src="/assets/classes/parentreq.v1.js"></script>
+<script src="/assets/classes/touch.v1.js"></script>
+<script src="/assets/classes/glide.v1.js"></script>
 </body>
 </html>
