@@ -1133,7 +1133,7 @@ window.MQ_SUPABASE_PREFIX = "clsdemo_";
 <script src="/assets/classes/notices.v1.js"></script>
 <script src="/assets/classes/pen.v2.js"></script>
 <script src="/assets/classes/inview.v1.js"></script>
-<script src="/assets/classes/chat.v14.js"></script>
+<script src="/assets/classes/chat.v15.js"></script>
 <script>/* chat-student.v7 wraps window.renderBatch to start the batch chat; the page's own renderBatchView is defined further down */
 window.renderBatch = function(d){ return renderBatchView(d); };</script>
 <script src="/assets/classes/chat-student.v7.js"></script>
@@ -2065,7 +2065,7 @@ function coverOn(date){
 }
 function teacherOn(date){
   const cv = coverOn(date);
-  if(cv && cv.name) return { name: cv.name, cover: true };
+  if(cv && cv.name) return { name: cv.name, cover: true, kind: cv.kind || 'cover' };   /* 2026-12-17: an exam / class test by another teacher */
   if(PLAN && PLAN.teacher) return { name: PLAN.teacher, cover: false };
   if(PLAN && PLAN.teacherOff) return { name: 'Teacher being arranged', cover: false, arranging: true };   /* 2026-12-15: the teacher is no longer with the academy */
   return null;
@@ -2180,7 +2180,7 @@ function teacherLine(date){
   if(!tt) return '';
   if(tt.arranging) return `<div class="today-who arranging"><span class="tw-av">…</span><span><b>Teacher being arranged</b><small>The academy is arranging your new teacher</small></span></div>`;
   return tt.cover
-    ? `<div class="today-who cover"><span class="tw-av">${escapeHtml(initials(tt.name))}</span><span><b>${escapeHtml(tt.name)}</b><small>Takes this class · substitute teacher</small></span></div>`
+    ? `<div class="today-who cover"><span class="tw-av">${escapeHtml(initials(tt.name))}</span><span><b>${escapeHtml(tt.name)}</b><small>${tt.kind === 'exam' ? 'Holds your exam today' : tt.kind === 'test' ? 'Holds your class test today' : 'Takes this class · substitute teacher'}</small></span></div>`
     : `<div class="today-who"><span class="tw-av">${escapeHtml(initials(tt.name))}</span><span><b>${escapeHtml(tt.name)}</b><small>Your teacher</small></span></div>`;
 }
 
@@ -2492,7 +2492,7 @@ function dayRowHTML(cal, d){
     ${box}
     <div class="day-left">
       <div class="day-n">Day ${d.n}</div>
-      <div class="day-date">${month}${tags}${cv ? '<span class="cover-tag">Substitute</span>' : ''}</div>
+      <div class="day-date">${month}${tags}${cv ? '<span class="cover-tag">' + (cv.kind === 'exam' ? 'Exam' : cv.kind === 'test' ? 'Class test' : 'Substitute') + '</span>' : ''}</div>
     </div>
     <div class="day-btns">
       ${s.joinable
