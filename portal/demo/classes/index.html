@@ -677,7 +677,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3>Share <span class="accent">Class Sheet</span></h3>
-        <p id="shareSubtitle">Anyone with this link can open this class sheet.</p>
+        <p id="shareSubtitle">🔒 Opens with the phone number and date of birth.</p>
       </div>
       <div class="modal-body">
         <div class="share-link-box">
@@ -2850,7 +2850,7 @@ document.querySelectorAll("#formModal input, #formModal select").forEach(el => {
 function openShare(c){
   shareBatch  = null;
   shareTarget = c;
-  $("shareSubtitle").textContent = `${c["Student Name"]} · ${c["Student ID"]}`;
+  $("shareSubtitle").textContent = `${c["Student Name"]} · ${c["Student ID"]} · 🔒 opens with phone + date of birth`;
   $("shareLinkInput").value = shareUrl(c);
   openModal("shareModal");
 }
@@ -2873,7 +2873,7 @@ $("waShareBtn").onclick = () => {
   if(shareBatch){
     msg = `Assalamu Alaikum 👋\n\n*${shareBatch.name}* — ManzilulQuran batch class:\n${batchShareUrl(shareBatch)}\n\nSign in with the email and date of birth you gave the academy, in shā’ Allāh.`;
   } else if(shareTarget){
-    msg = `Assalamu Alaikum 👋\n\n*${shareTarget["Student Name"]}* — ManzilulQuran class sheet:\n${shareUrl(shareTarget)}\n\nAll class details are in this link, in shā’ Allāh.`;
+    msg = `Assalamu Alaikum 👋\n\n*${shareTarget["Student Name"]}* — ManzilulQuran class sheet:\n${shareUrl(shareTarget)}\n\nSign in once with the phone number and date of birth you gave the academy, in shā’ Allāh.`;
   } else { return; }
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 };
@@ -3149,14 +3149,14 @@ function toDateInput(v){
 <script src="/assets/classes/chat.v15.js"></script>
 <script src="/assets/classes/times.v1.js"></script>
 <script src="/assets/classes/inview.v1.js"></script>
-<script src="/assets/classes/teachers-admin.v26.js"></script>
+<script src="/assets/classes/teachers-admin.v27.js"></script>
 <script src="/assets/classes/calsync.v1.js"></script>
 <script src="/assets/classes/newclass.v10.js"></script>
 <script src="/assets/classes/newteacher.v2.js"></script>
 <script src="/assets/classes/motion.v1.js"></script>
 <script src="/assets/classes/standalone.v1.js"></script>
-<script src="/assets/classes/focus.v7.js"></script>
-<script src="/assets/classes/csettings.v2.js"></script>
+<script src="/assets/classes/focus.v8.js"></script>
+<script src="/assets/classes/csettings.v3.js"></script>
 <script src="/assets/classes/teachers-ux.v4.js"></script>
 <script src="/assets/classes/tsheet.v3.js"></script>
 <script src="/assets/classes/touch.v1.js"></script>
